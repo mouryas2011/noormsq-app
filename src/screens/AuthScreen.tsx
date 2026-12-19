@@ -131,7 +131,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, onOpenAdmin }
           <div>
             <h2 style={{ margin: 0, fontSize: '1.1rem' }}>Assalamu Alaikum</h2>
             <p className="muted" style={{ margin: '2px 0 0' }}>
-              Sign in to access 50-question quizzes, library, daily tracker, and your 5,000-point (₹5) wallet.
+              Sign in to access 50-question quizzes, library, daily tracker, and your 20,000-point (₹5) wallet.
             </p>
           </div>
         </div>

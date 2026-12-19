@@ -19,8 +19,8 @@
 | D-07 | Fixed | Complete accurate wording (e.g., Zuhr: `4 Sunnat Muakkadah + 4 Farz + 2 Sunnat Muakkadah (+ 2 Nafl)`). |
 | D-08 | Fixed | Unclipped tracker sub-tabs (`Farz & Wajib`, `Khas / Waqt`, `Nafil & Special`). |
 | D-09 | Fixed | Points badges dynamically synced to Admin rules. |
-| D-10 | Fixed | Replaced `20,000` with **`5,000 points = ₹5`** across app, wallet, hero progress bar, rules, defaults, and docs (with `2,500` halfway milestone pin). |
-| D-11 | Fixed | Displayed rules dynamically read from `state.settings.pointRules` (default `15s` timer, `1,000 pts/day` cap, `5,000 pts = ₹5`). |
+| D-10 | Updated | Configured **`20,000 points = ₹5`** across app, wallet, hero progress bar, rules, defaults, Play Store screenshots, and docs (with **`5,000` milestone marker**). |
+| D-11 | Fixed | Displayed rules dynamically read from `state.settings.pointRules` (default `15s` timer, `1,000 pts/day` cap, `20,000 pts = ₹5`). |
 | D-12 | Fixed | Added `dedupeKey` idempotency guard & rapid-tap cooldown lock in `AppContext.tsx` + Admin **"Clear Test Data / Logs"** tool. |
 | D-13 | Fixed | Support screen accepts owner's real QR image upload (IndexedDB or URL) + exact mandatory compliance disclaimer text. |
 | D-14 | Fixed | Removed all visible password/PIN hints from Admin login screen; secure password change inside *Rules, Cache & PIN*. |
@@ -52,7 +52,7 @@
 ## Play Store Neutral Public Overview
 - **App Title:** `Noormsq`
 - **Short Description:** `50-question practice quizzes, official portal links, books, media & utility.`
-- **Full Description:** Clean multi-utility learning and personal productivity app featuring 50-question practice quizzes (ITI, School, PSC, GK, Mock Test) with appreciation cards, direct shortcuts to public official portals (e-Shram, PAN, Aadhaar, Ration Card, Samagra ID), 5-slot sponsored business pages & ticker (Contact: Mohammad Sajid Qureshi, +91 9131585326), on-demand PDF/JPEG library & media player, daily tracker, and 5,000-point (₹5) reward wallet. No government IDs or OTPs are collected inside the app; only Notification permission (`POST_NOTIFICATIONS`) and Internet access are requested.
+- **Full Description:** Clean multi-utility learning and personal productivity app featuring 50-question practice quizzes (ITI, School, PSC, GK, Mock Test) with appreciation cards, direct shortcuts to public official portals (e-Shram, PAN, Aadhaar, Ration Card, Samagra ID), 5-slot sponsored business pages & ticker (Contact: Mohammad Sajid Qureshi, +91 9131585326), on-demand PDF/JPEG library & media player, daily tracker, and 20,000-point (₹5) reward wallet. No government IDs or OTPs are collected inside the app; only Notification permission (`POST_NOTIFICATIONS`) and Internet access are requested.
 
 ## Handover Items (Required Before Final Play Store Release)
 - Complete source code (this repository)

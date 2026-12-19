@@ -44,7 +44,7 @@ export const PointsWallet: React.FC<PointsWalletProps> = ({ onBack }) => {
       />
 
       <div className="screen-body">
-        {/* Live Points Progress Card (D-10 fix: 5,000 pts = ₹5!) */}
+        {/* Live Points Progress Card (20,000 pts = ₹5, 5,000 milestone) */}
         <div className="card card-emerald stack" style={{ gap: 10 }}>
           <div className="row-between">
             <div>

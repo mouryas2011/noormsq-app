@@ -862,7 +862,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
         {tab === 'rules_backup' && (
           <div className="stack">
             <div className="card stack">
-              <strong style={{ fontSize: '0.92rem' }}>Point Rules (Default: 5,000 pts = ₹5)</strong>
+              <strong style={{ fontSize: '0.92rem' }}>Point Rules (Default: 20,000 pts = ₹5)</strong>
               <div className="grid-2">
                 <div className="field"><label>Payout Threshold</label><input className="input" type="number" value={rulesDraft.payoutThreshold} onChange={(e) => setRulesDraft({ ...rulesDraft, payoutThreshold: Number(e.target.value) })} /></div>
                 <div className="field"><label>Payout ₹ Amount</label><input className="input" type="number" value={rulesDraft.payoutAmountInr} onChange={(e) => setRulesDraft({ ...rulesDraft, payoutAmountInr: Number(e.target.value) })} /></div>

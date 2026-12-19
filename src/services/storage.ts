@@ -30,6 +30,15 @@ export function loadAppState(): AppState {
         pointRules: {
           ...base.settings.pointRules,
           ...(parsed.settings?.pointRules || {}),
+          // Migrate previous 5,000-point threshold to 20,000 points = ₹5
+          payoutThreshold:
+            !parsed.settings?.pointRules?.payoutThreshold || parsed.settings.pointRules.payoutThreshold === 5000
+              ? 20000
+              : parsed.settings.pointRules.payoutThreshold,
+          milestoneMarker:
+            !parsed.settings?.pointRules?.milestoneMarker || parsed.settings.pointRules.milestoneMarker === 2500
+              ? 5000
+              : parsed.settings.pointRules.milestoneMarker,
         },
       },
       users: Array.isArray(parsed.users) && parsed.users.length > 0 ? parsed.users : base.users,
