@@ -1,0 +1,121 @@
+name: Build Noormsq Android APK & AAB
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Setup Java 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install required Android SDK platform & build-tools
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-36" "platforms;android-37" "build-tools;36.0.0" || sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck & build web app
+        run: npm run build
+
+      - name: Sync Capacitor Android project
+        run: npx cap sync android
+
+      - name: Verify safe-mode AndroidManifest permissions
+        run: |
+          echo "Checking declared permissions in AndroidManifest.xml:"
+          grep "uses-permission" android/app/src/main/AndroidManifest.xml
+
+      - name: Prepare Release Signing Keystore
+        id: keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "Using owner release keystore from GitHub Secrets."
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/noormsq-release.jks"
+            echo "KEYSTORE_PATH=$RUNNER_TEMP/noormsq-release.jks" >> $GITHUB_ENV
+            echo "KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> $GITHUB_ENV
+            echo "KEY_ALIAS=$KEY_ALIAS" >> $GITHUB_ENV
+            echo "KEY_PASSWORD=$KEY_PASSWORD" >> $GITHUB_ENV
+          else
+            echo "No release keystore secret configured yet — generating installable test-signed release keystore for CI verification."
+            keytool -genkey -v \
+              -keystore "$RUNNER_TEMP/noormsq-ci-signing.jks" \
+              -keyalg RSA -keysize 2048 -validity 3650 \
+              -alias noormsq \
+              -storepass noormsq123 -keypass noormsq123 \
+              -dname "CN=Noormsq, OU=Mobile, O=Noormsq, L=Bhopal, S=MP, C=IN"
+            echo "KEYSTORE_PATH=$RUNNER_TEMP/noormsq-ci-signing.jks" >> $GITHUB_ENV
+            echo "KEYSTORE_PASSWORD=noormsq123" >> $GITHUB_ENV
+            echo "KEY_ALIAS=noormsq" >> $GITHUB_ENV
+            echo "KEY_PASSWORD=noormsq123" >> $GITHUB_ENV
+          fi
+
+      - name: Grant Gradle Wrapper execute permission
+        run: chmod +x android/gradlew
+
+      - name: Build Signed Release APK & AAB
+        working-directory: android
+        run: ./gradlew assembleRelease bundleRelease --stacktrace
+
+      - name: Collect APK & AAB outputs
+        run: |
+          mkdir -p artifacts
+          cp android/app/build/outputs/apk/release/*.apk artifacts/noormsq-release.apk
+          cp android/app/build/outputs/bundle/release/*.aab artifacts/noormsq-release.aab
+          ls -lh artifacts/
+
+      - name: Upload Noormsq Release APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: noormsq-release-apk
+          path: artifacts/noormsq-release.apk
+          retention-days: 90
+
+      - name: Upload Noormsq Release AAB artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: noormsq-release-aab
+          path: artifacts/noormsq-release.aab
+          retention-days: 90
+
+      - name: Create or update GitHub Release with direct APK download link
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            artifacts/noormsq-release.apk
+            artifacts/noormsq-release.aab
+          generate_release_notes: true

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+*.jks
+*.keystore
+!android/gradle/wrapper/gradle-wrapper.jar
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+.env
+.env.local
