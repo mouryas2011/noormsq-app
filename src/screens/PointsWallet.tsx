@@ -17,7 +17,7 @@ export const PointsWallet: React.FC<PointsWalletProps> = ({ onBack }) => {
   const rules = state.settings.pointRules;
   const points = currentUser?.points || 0;
   const pct = Math.min(100, Math.round((points / rules.payoutThreshold) * 100));
-  const milestonePct = Math.min(100, Math.round((rules.milestoneMarker / rules.payoutThreshold) * 100));
+  const milestonePct = Math.min(95, Math.max(5, Math.round((rules.milestoneMarker / rules.payoutThreshold) * 100)));
   const unlocked = points >= rules.payoutThreshold;
   const todayEng = getEngagement(getTodayKey());
 
@@ -36,15 +36,15 @@ export const PointsWallet: React.FC<PointsWalletProps> = ({ onBack }) => {
   return (
     <div className="app-shell">
       <ScreenHeader
-        title="Points & ₹5 Reward Wallet"
-        subtitle="20,000-point goal with 5,000-point milestone"
+        title={`Points & ₹${rules.payoutAmountInr} Wallet`}
+        subtitle={`${rules.payoutThreshold.toLocaleString()} points = ₹${rules.payoutAmountInr} reward`}
         theme={state.theme}
         onBack={onBack}
         onToggleTheme={toggleTheme}
       />
 
       <div className="screen-body">
-        {/* Live Points Progress Card */}
+        {/* Live Points Progress Card (D-10 fix: 5,000 pts = ₹5!) */}
         <div className="card card-emerald stack" style={{ gap: 10 }}>
           <div className="row-between">
             <div>
@@ -77,7 +77,9 @@ export const PointsWallet: React.FC<PointsWalletProps> = ({ onBack }) => {
           <div className="row-between" style={{ fontSize: '0.72rem', color: '#D7E5DC' }}>
             <span>0</span>
             <span style={{ color: '#F0CF7B', fontWeight: 700 }}>
-              {points >= rules.milestoneMarker ? '★ 5,000 Milestone Reached' : '5,000 Milestone'}
+              {points >= rules.milestoneMarker
+                ? `★ ${rules.milestoneMarker.toLocaleString()} Milestone Reached`
+                : `${rules.milestoneMarker.toLocaleString()} Milestone`}
             </span>
             <span>{rules.payoutThreshold.toLocaleString()} pts = ₹{rules.payoutAmountInr}</span>
           </div>
@@ -85,18 +87,18 @@ export const PointsWallet: React.FC<PointsWalletProps> = ({ onBack }) => {
           <div style={{ fontSize: '0.78rem', color: '#E5EFE9' }}>
             {unlocked
               ? `Congratulations! Your Redeem ₹${rules.payoutAmountInr} Reward button is unlocked below.`
-              : `${(rules.payoutThreshold - points).toLocaleString()} more points needed to unlock your ₹${rules.payoutAmountInr} UPI payout.`}
+              : `${(rules.payoutThreshold - points).toLocaleString()} more points needed to unlock ₹${rules.payoutAmountInr}.`}
           </div>
         </div>
 
-        {/* 4-Step ₹5 Payout Workflow */}
+        {/* 4-Step Payout Workflow */}
         <div className="card card-gold stack">
-          <div className="row-between">
+          <div className="row-between" style={{ flexWrap: 'wrap', gap: 6 }}>
             <strong className="row" style={{ gap: 6 }}>
               <IndianRupee size={18} color="#C89B3C" /> Claim ₹{rules.payoutAmountInr} Reward
             </strong>
             <span className={`badge ${unlocked ? 'badge-paid' : 'badge-gold'}`}>
-              {unlocked ? 'Unlocked' : 'Locked until 20,000 pts'}
+              {unlocked ? 'Unlocked' : `Locked until ${rules.payoutThreshold.toLocaleString()} pts`}
             </span>
           </div>
 
@@ -136,23 +138,23 @@ export const PointsWallet: React.FC<PointsWalletProps> = ({ onBack }) => {
 
           <div className="divider" />
           <div className="muted" style={{ fontSize: '0.75rem', lineHeight: 1.5 }}>
-            <strong>4-Step Payout Process:</strong><br />
-            1. Button unlocks automatically at 20,000 points.<br />
-            2. Submit UPI ID / Mobile (deducts 20,000 pts, logs as <em>Pending</em>).<br />
-            3. Claim appears in Owner Admin Panel for activity verification.<br />
-            4. Owner sends ₹5 via UPI &amp; marks <em>Paid</em> with Transaction Reference.
+            <strong>4-Step Payout Workflow:</strong><br />
+            1. Button unlocks automatically at <strong>{rules.payoutThreshold.toLocaleString()} points</strong>.<br />
+            2. Submit UPI ID / Mobile (deducts {rules.payoutThreshold.toLocaleString()} pts, status: <em>Pending</em>).<br />
+            3. Claim appears in Owner Admin CMS for activity verification.<br />
+            4. Owner sends ₹{rules.payoutAmountInr} via UPI &amp; marks <em>Paid</em> with Transaction Reference.
           </div>
         </div>
 
-        {/* Today's Anti-Abuse Daily Caps */}
+        {/* Today's Anti-Abuse Caps (D-11 exact sync) */}
         <div className="card stack">
           <div className="row">
             <ShieldCheck size={18} color="#2B664C" />
-            <strong style={{ fontSize: '0.9rem' }}>Today’s Earning &amp; Anti-Abuse Caps</strong>
+            <strong style={{ fontSize: '0.9rem' }}>Today’s Activity &amp; Anti-Abuse Caps</strong>
           </div>
           <div className="grid-2" style={{ fontSize: '0.8rem' }}>
             <div style={{ background: 'var(--surface-alt)', padding: 10, borderRadius: 10 }}>
-              <div className="muted">Namaz Marks</div>
+              <div className="muted">Tracker Marks</div>
               <strong>{todayEng.namazCount} / {rules.dailyNamazCap}</strong>
             </div>
             <div style={{ background: 'var(--surface-alt)', padding: 10, borderRadius: 10 }}>
@@ -165,21 +167,23 @@ export const PointsWallet: React.FC<PointsWalletProps> = ({ onBack }) => {
             </div>
             <div style={{ background: 'var(--surface-alt)', padding: 10, borderRadius: 10 }}>
               <div className="muted">Daily Points Cap</div>
-              <strong>{todayEng.pointsEarned} / {rules.dailyTotalPointsCap}</strong>
+              <strong>{todayEng.pointsEarned} / {rules.dailyTotalPointsCap.toLocaleString()}</strong>
             </div>
           </div>
         </div>
 
-        {/* Earning Rules Breakdown */}
+        {/* Exact Synced Earning Rules (D-11 fix) */}
         <div className="card stack">
-          <strong style={{ fontSize: '0.9rem' }}>Point Earning Rules</strong>
+          <strong style={{ fontSize: '0.9rem' }}>Current Point Rules (Synced with Admin CMS)</strong>
           <div className="stack" style={{ gap: 6, fontSize: '0.82rem' }}>
             <div className="row-between"><span>Farz &amp; Wajib Prayer</span><span className="badge badge-gold">+{rules.namazFarzWajib} pts</span></div>
             <div className="row-between"><span>Khas / Waqt Prayer</span><span className="badge badge-gold">+{rules.namazKhasWaqt} pts</span></div>
             <div className="row-between"><span>Nafil &amp; Special Prayer</span><span className="badge badge-gold">+{rules.namazNafil} pts</span></div>
-            <div className="row-between"><span>Read 1 Ruku / Hadees ({rules.readingMinSeconds}s min)</span><span className="badge badge-gold">+{rules.readingPerRukuOrHadees} pts</span></div>
-            <div className="row-between"><span>Listen Bayan / Audio ({rules.mediaMinSeconds}s min)</span><span className="badge badge-gold">+{rules.audioBayanListen} pts</span></div>
-            <div className="row-between"><span>Watch Quran / Tafseer Video ({rules.mediaMinSeconds}s min)</span><span className="badge badge-gold">+{rules.videoWatch} pts</span></div>
+            <div className="row-between"><span>Read 1 Page / Ruku ({rules.readingMinSeconds}s min)</span><span className="badge badge-gold">+{rules.readingPerRukuOrHadees} pts</span></div>
+            <div className="row-between"><span>Listen Audio ({rules.mediaMinSeconds}s min)</span><span className="badge badge-gold">+{rules.audioBayanListen} pts</span></div>
+            <div className="row-between"><span>Watch Video ({rules.mediaMinSeconds}s min)</span><span className="badge badge-gold">+{rules.videoWatch} pts</span></div>
+            <div className="row-between"><span>Complete 50-Question Quiz</span><span className="badge badge-gold">+{rules.quizComplete50} pts</span></div>
+            <div className="row-between"><span>Daily Points Limit</span><span className="badge">{rules.dailyTotalPointsCap.toLocaleString()} pts / day</span></div>
           </div>
         </div>
 

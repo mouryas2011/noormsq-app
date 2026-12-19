@@ -6,6 +6,9 @@ export type ScreenId =
   | 'namaz'
   | 'books'
   | 'media'
+  | 'quiz'
+  | 'links'
+  | 'ads'
   | 'wallet'
   | 'support'
   | 'admin';
@@ -72,7 +75,9 @@ export interface BookItem {
   description: string;
   totalPages: number;
   pdfUrl?: string;
+  pdfAssetKey?: string;
   jpegPages?: string[];
+  jpegAssetKeys?: string[];
   samplePages: BookPageSample[];
   pointsPerRead: number;
   isNew?: boolean;
@@ -92,8 +97,77 @@ export interface MediaItem {
   durationLabel: string;
   description: string;
   streamUrl?: string;
+  mediaAssetKey?: string;
   thumbnailLabel: string;
   pointsPerComplete: number;
+}
+
+export type QuizCategory = 'ITI' | 'School' | 'PSC' | 'GK' | 'Mock Test';
+
+export interface QuizQuestion {
+  id: string;
+  question: string;
+  options: [string, string, string, string];
+  correctIndex: 0 | 1 | 2 | 3;
+  hint?: string;
+}
+
+export interface QuizSet {
+  id: string;
+  title: string;
+  category: QuizCategory;
+  description: string;
+  questions: QuizQuestion[];
+  pointsOnComplete: number;
+}
+
+export interface QuizAttempt {
+  id: string;
+  userId: string;
+  setId: string;
+  setTitle: string;
+  category: QuizCategory;
+  score: number;
+  total: number;
+  completedAt: string;
+}
+
+export interface SponsoredSlot {
+  slotNumber: 1 | 2 | 3 | 4 | 5;
+  active: boolean;
+  businessName: string;
+  categoryLabel: string;
+  description: string;
+  address: string;
+  contactPerson: string;
+  phoneOrWhatsapp: string;
+  validityLabel: string;
+  posterUrl?: string;
+  posterAssetKey?: string;
+  brochurePdfUrl?: string;
+  brochureAssetKey?: string;
+  mediaPromoUrl?: string;
+  mediaPromoKind?: 'audio' | 'video';
+  mediaPromoAssetKey?: string;
+  facebookUrl?: string;
+  instagramUrl?: string;
+  youtubeUrl?: string;
+  websiteUrl?: string;
+}
+
+export interface UsefulLinkItem {
+  id: string;
+  title: string;
+  category: string;
+  description: string;
+  url: string;
+  badge?: string;
+}
+
+export interface TickerConfig {
+  enabled: boolean;
+  text: string;
+  speedSec: number;
 }
 
 export interface UserProfile {
@@ -105,6 +179,8 @@ export interface UserProfile {
   age: number;
   gender: Gender;
   avatarId: string;
+  photoUrl?: string;
+  photoAssetKey?: string;
   points: number;
   totalPointsEarned: number;
   createdAt: string;
@@ -114,7 +190,8 @@ export interface UserProfile {
 export interface ActivityLog {
   id: string;
   userId: string;
-  type: 'namaz' | 'reading' | 'media' | 'reward_claim' | 'reward_paid' | 'system';
+  dedupeKey?: string;
+  type: 'namaz' | 'reading' | 'media' | 'quiz' | 'reward_claim' | 'reward_paid' | 'system';
   title: string;
   detail: string;
   pointsDelta: number;
@@ -146,6 +223,7 @@ export interface PointRules {
   readingPerRukuOrHadees: number;
   audioBayanListen: number;
   videoWatch: number;
+  quizComplete50: number;
   readingMinSeconds: number;
   mediaMinSeconds: number;
   dailyNamazCap: number;
@@ -160,10 +238,16 @@ export interface PointRules {
 export interface AdConfig {
   publisherId: string;
   bannerEnabled: boolean;
+  bannerUnitIdGlobal: string;
+  interstitialUnitId: string;
+  rewardedUnitId: string;
   bannerUnitIdHome: string;
   bannerUnitIdNamaz: string;
   bannerUnitIdLibrary: string;
   bannerUnitIdMedia: string;
+  bannerUnitIdQuiz: string;
+  bannerUnitIdLinks: string;
+  bannerUnitIdAds: string;
   bannerUnitIdWallet: string;
   bannerUnitIdProfile: string;
   bannerUnitIdSupport: string;
@@ -174,6 +258,7 @@ export interface SupportConfig {
   linkLabel: string;
   supportUrl: string;
   qrImageUrl: string;
+  qrAssetKey?: string;
   contactNote: string;
 }
 
@@ -182,6 +267,8 @@ export interface AppSettings {
   demoLoginEnabled: boolean;
   demoOtpCode: string;
   notificationsEnabled: boolean;
+  maxCacheMb: number;
+  ticker: TickerConfig;
   ads: AdConfig;
   support: SupportConfig;
   pointRules: PointRules;
@@ -196,6 +283,7 @@ export interface DailyEngagement {
   prayerTicks: Record<string, boolean>;
   completedReads: string[];
   completedMedia: string[];
+  completedQuizzes: string[];
 }
 
 export interface AppState {
@@ -207,6 +295,10 @@ export interface AppState {
   prayers: PrayerItem[];
   books: BookItem[];
   media: MediaItem[];
+  quizSets: QuizSet[];
+  quizAttempts: QuizAttempt[];
+  sponsoredSlots: SponsoredSlot[];
+  usefulLinks: UsefulLinkItem[];
   engagementByUser: Record<string, Record<string, DailyEngagement>>;
   activityLogs: ActivityLog[];
   claims: RewardClaim[];

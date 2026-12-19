@@ -1,7 +1,7 @@
 import { AppState } from '../types';
 import { createInitialState } from '../constants/seedData';
 
-const STORAGE_KEY = 'noormsq_app_state_v1';
+const STORAGE_KEY = 'noormsq_app_state_v2';
 
 export function loadAppState(): AppState {
   try {
@@ -15,6 +15,10 @@ export function loadAppState(): AppState {
       settings: {
         ...base.settings,
         ...(parsed.settings || {}),
+        ticker: {
+          ...base.settings.ticker,
+          ...(parsed.settings?.ticker || {}),
+        },
         ads: {
           ...base.settings.ads,
           ...(parsed.settings?.ads || {}),
@@ -32,6 +36,13 @@ export function loadAppState(): AppState {
       prayers: Array.isArray(parsed.prayers) && parsed.prayers.length > 0 ? parsed.prayers : base.prayers,
       books: Array.isArray(parsed.books) && parsed.books.length > 0 ? parsed.books : base.books,
       media: Array.isArray(parsed.media) && parsed.media.length > 0 ? parsed.media : base.media,
+      quizSets: Array.isArray(parsed.quizSets) && parsed.quizSets.length > 0 ? parsed.quizSets : base.quizSets,
+      quizAttempts: Array.isArray(parsed.quizAttempts) ? parsed.quizAttempts : [],
+      sponsoredSlots:
+        Array.isArray(parsed.sponsoredSlots) && parsed.sponsoredSlots.length === 5
+          ? parsed.sponsoredSlots
+          : base.sponsoredSlots,
+      usefulLinks: Array.isArray(parsed.usefulLinks) && parsed.usefulLinks.length > 0 ? parsed.usefulLinks : base.usefulLinks,
       engagementByUser: parsed.engagementByUser || base.engagementByUser,
       activityLogs: Array.isArray(parsed.activityLogs) ? parsed.activityLogs : base.activityLogs,
       claims: Array.isArray(parsed.claims) ? parsed.claims : base.claims,
@@ -46,7 +57,7 @@ export function saveAppState(state: AppState): void {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
-    // Handle storage quota safely on low-end devices without hanging
+    // Low-storage safety: avoid crashing or hanging
   }
 }
 

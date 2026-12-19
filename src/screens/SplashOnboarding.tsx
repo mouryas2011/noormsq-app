@@ -53,10 +53,10 @@ export const SplashOnboarding: React.FC<SplashOnboardingProps> = ({ onContinue }
             {APP_INFO.name.toUpperCase()}
           </h1>
           <p style={{ margin: 0, color: '#E3C372', fontSize: '0.92rem', fontWeight: 600 }}>
-            Deeni Tracker, Library &amp; Rewards
+            Quizzes, Library, Portal Links &amp; Utility
           </p>
-          <p style={{ margin: '10px auto 0', maxWidth: 300, color: '#D3E2D8', fontSize: '0.84rem', lineHeight: 1.5 }}>
-            Track daily Farz, Wajib &amp; Nafil prayers, read authentic Islamic books, listen to Bayanaat &amp; Tafseer, and stay consistent every day.
+          <p style={{ margin: '10px auto 0', maxWidth: 320, color: '#D3E2D8', fontSize: '0.84rem', lineHeight: 1.5 }}>
+            Practice 50-question quizzes (ITI, School, PSC, GK &amp; Mock Tests), open useful official portals directly, explore books &amp; media, and track daily goals in one fast app.
           </p>
         </div>
 

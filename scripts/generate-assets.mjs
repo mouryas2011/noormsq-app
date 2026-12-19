@@ -45,20 +45,20 @@ const featureSvg = `
   </g>
   <!-- Right Copy -->
   <text x="410" y="182" font-family="Segoe UI, Arial, sans-serif" font-size="88" font-weight="800" fill="#F7FAF8">Noormsq</text>
-  <text x="410" y="238" font-family="Segoe UI, Arial, sans-serif" font-size="31" font-weight="600" fill="#E3C372">Namaz Tracker  •  Books  •  Bayanaat</text>
-  <text x="410" y="284" font-family="Segoe UI, Arial, sans-serif" font-size="25" fill="#D5E4DA">Clean, Fast &amp; Peaceful Daily Companion</text>
+  <text x="410" y="238" font-family="Segoe UI, Arial, sans-serif" font-size="30" font-weight="600" fill="#E3C372">Quizzes  •  Portal Links  •  Library  •  Ads</text>
+  <text x="410" y="284" font-family="Segoe UI, Arial, sans-serif" font-size="24" fill="#D5E4DA">Fast, Clean Multi-Utility Learning Companion</text>
   <!-- Feature Pills -->
   <g transform="translate(410, 326)">
-    <rect width="168" height="46" rx="23" fill="#2B664C" stroke="#C89B3C" stroke-width="2"/>
-    <text x="84" y="30" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="700" fill="#F7FAF8" text-anchor="middle">Daily Namaz</text>
+    <rect width="174" height="46" rx="23" fill="#2B664C" stroke="#C89B3C" stroke-width="2"/>
+    <text x="87" y="30" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#F7FAF8" text-anchor="middle">50-Q Quizzes</text>
   </g>
-  <g transform="translate(594, 326)">
-    <rect width="194" height="46" rx="23" fill="#2B664C" stroke="#C89B3C" stroke-width="2"/>
-    <text x="97" y="30" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="700" fill="#F7FAF8" text-anchor="middle">Quran &amp; Hadees</text>
+  <g transform="translate(598, 326)">
+    <rect width="184" height="46" rx="23" fill="#2B664C" stroke="#C89B3C" stroke-width="2"/>
+    <text x="92" y="30" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#F7FAF8" text-anchor="middle">Portal Links</text>
   </g>
-  <g transform="translate(804, 326)">
-    <rect width="164" height="46" rx="23" fill="#2B664C" stroke="#C89B3C" stroke-width="2"/>
-    <text x="82" y="30" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="700" fill="#F7FAF8" text-anchor="middle">Audio &amp; Video</text>
+  <g transform="translate(796, 326)">
+    <rect width="174" height="46" rx="23" fill="#2B664C" stroke="#C89B3C" stroke-width="2"/>
+    <text x="87" y="30" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#F7FAF8" text-anchor="middle">5-Slot Ads</text>
   </g>
 </svg>`;
 
@@ -112,55 +112,55 @@ async function generate() {
   const shots = [
     {
       file: 'screenshot-1-home.png',
-      heading: 'Simple &amp; Peaceful Dashboard',
-      subheading: 'Everything organized on one clean screen',
+      heading: 'Multi-Utility Dashboard',
+      subheading: 'Quizzes, Portals, Business Ads &amp; Library in one app',
       headerBar: 'Noormsq  |  Home Dashboard',
       cards: [
-        { title: 'Daily Namaz Tracker', desc: 'Track Farz, Wajib, Khas &amp; Nafil prayers daily', tag: '15-Prayer Checklist' },
-        { title: 'Islamic Books Library', desc: 'Read Quran, Hadees &amp; Fazail in PDF/JPEG', tag: 'Offline &amp; Fast' },
-        { title: 'Bayanaat &amp; Tafseer', desc: 'Listen &amp; watch audio/video lectures', tag: 'Smooth Playback' },
-        { title: 'Points &amp; 20,000 Wallet', desc: 'Track daily progress &amp; ₹5 reward milestone', tag: 'Clean History' },
+        { title: '50-Question Quizzes', desc: 'ITI, School, PSC, GK &amp; Mock Tests + Card', tag: '250 Real Questions' },
+        { title: 'Useful Portal Links', desc: 'e-Shram, PAN, Aadhaar, Ration &amp; Samagra ID', tag: 'Direct Official URLs' },
+        { title: '5-Slot Business Ads', desc: 'School, Shop, Hostel, Tiffin &amp; Social Promo', tag: 'TV Ticker + Slots' },
+        { title: 'Points &amp; ₹5 Wallet', desc: '5,000 points = ₹5 milestone reward tracker', tag: '100% Free App' },
       ],
-      footer: 'Noormsq  •  Clean Day &amp; Night Interface',
+      footer: 'Noormsq  •  Zero-Hang &amp; Auto-Cache Clear',
     },
     {
       file: 'screenshot-2-namaz.png',
-      heading: 'Daily Namaz &amp; Details',
-      subheading: 'Tick prayers &amp; read Urdu, Hindi &amp; English meanings',
-      headerBar: 'Noormsq  |  Namaz Tracker',
+      heading: '50-Q Practice Quizzes',
+      subheading: 'Celebration animation &amp; shareable participation card',
+      headerBar: 'Noormsq  |  Quiz Center',
       cards: [
-        { title: 'Fajr  •  Farz &amp; Sunnat', desc: 'Fayde, Nuksan &amp; Surah Al-Isra 17:78', tag: 'Completed ✓' },
-        { title: 'Zuhr  •  Farz &amp; Sunnat', desc: 'Tri-lingual Quranic verse &amp; details', tag: 'Completed ✓' },
-        { title: 'Asr, Maghrib, Isha &amp; Witr', desc: 'Daily auto-reset &amp; historical date log', tag: 'Daily Log' },
-        { title: 'Tahajjud, Ishraq &amp; Nafl', desc: 'Special &amp; voluntary prayers section', tag: 'Khas / Nafl' },
+        { title: 'ITI Electrician &amp; Fitter', desc: '50 technical &amp; safety practice questions', tag: 'A / B / C / D' },
+        { title: 'School Science &amp; Maths', desc: '50 core student practice questions', tag: 'Instant Hint' },
+        { title: 'PSC &amp; State Exams', desc: '50 polity, history &amp; geography questions', tag: 'Full Practice Set' },
+        { title: 'GK &amp; Reasoning Mock', desc: 'Confetti + chime + fancy photo card', tag: 'Save &amp; Share PNG' },
       ],
-      footer: 'Noormsq  •  Urdu • Hindi • English Details',
+      footer: 'Practice Appreciation Only  •  No Job Guarantee',
     },
     {
       file: 'screenshot-3-library.png',
-      heading: 'Books, Bayanaat &amp; Tafseer',
-      subheading: 'Fast reading and clear audio/video playback',
-      headerBar: 'Noormsq  |  Study Library',
+      heading: 'Books, PDF &amp; Media',
+      subheading: 'On-demand streaming &amp; page-by-page low-RAM reader',
+      headerBar: 'Noormsq  |  Library &amp; Media',
       cards: [
-        { title: 'Quran Shareef &amp; Tafseer', desc: 'Clean PDF pages &amp; video explanations', tag: 'PDF &amp; Video' },
-        { title: 'Hadees Shareef', desc: 'Authentic collections in easy format', tag: 'PDF / JPEG' },
-        { title: 'Fazail-e-Amaal &amp; Sadaqat', desc: 'Smooth zoom &amp; fast page loading', tag: 'Fast Reader' },
-        { title: 'Bahishti Zewar &amp; Manzil', desc: 'Organized chapters for daily reading', tag: 'Always Ready' },
+        { title: 'Direct PDF &amp; JPEG Reader', desc: 'Smooth zoom, pagination &amp; fast load', tag: 'Page-by-Page RAM' },
+        { title: 'Audio &amp; Video Streaming', desc: 'Chunk buffering with play, pause &amp; seek', tag: 'Memory Auto-Release' },
+        { title: 'Clear Cache Control', desc: 'Auto-prunes temp files on low storage', tag: 'Low-RAM Safe' },
+        { title: 'Direct Device Uploads', desc: 'Owner Admin CMS uploads PDF, MP3, MP4', tag: 'Zero Dev Dependency' },
       ],
-      footer: 'Noormsq  •  Zero-Lag Media &amp; Reader',
+      footer: 'Noormsq  •  Lightweight APK + Cloud Ready',
     },
     {
       file: 'screenshot-4-points.png',
-      heading: 'Activity Points &amp; Profile',
-      subheading: 'Monitor daily consistency &amp; 20,000-point reward',
-      headerBar: 'Noormsq  |  Profile &amp; Points',
+      heading: 'Portals, Ads &amp; Safety',
+      subheading: 'Transparent rules &amp; zero unnecessary permissions',
+      headerBar: 'Noormsq  |  Portals &amp; Rules',
       cards: [
-        { title: 'User Profile &amp; History', desc: 'Avatar, Name, Age, Gender &amp; activity log', tag: 'Verified Account' },
-        { title: 'Daily Engagement Points', desc: 'Earn points with anti-abuse duration caps', tag: 'Transparent Rules' },
-        { title: '20,000 Points = ₹5 Reward', desc: 'Direct UPI claim &amp; Admin approval status', tag: 'Milestone Tracker' },
-        { title: 'Optional Voluntary Support', desc: 'All app features remain 100% free', tag: 'No Compulsion' },
+        { title: 'Official Portal Shortcuts', desc: 'Opens official sites externally — zero OTP', tag: 'No IDs Collected' },
+        { title: '5-Slot Business Pages', desc: 'Poster, PDF brochure, video &amp; WhatsApp', tag: 'Sponsored / Ad' },
+        { title: '5,000 Points = ₹5 Wallet', desc: 'Uniform timer &amp; duplicate-proof logs', tag: 'Verified Claims' },
+        { title: 'Safe-Mode Permissions', desc: 'Only Notification &amp; Internet requested', tag: 'Play Policy Safe' },
       ],
-      footer: 'Noormsq  •  Safe &amp; Transparent System',
+      footer: 'Contact: Mohammad Sajid Qureshi • 9131585326',
     },
   ];
 

@@ -4,6 +4,7 @@ import { ScreenHeader } from '../components/ScreenHeader';
 import { BottomBannerAd } from '../components/BottomBannerAd';
 import { useApp } from '../context/AppContext';
 import { getTodayKey } from '../constants/theme';
+import { getAssetObjectUrl } from '../services/mediaCache';
 import { BookItem, BookShelf } from '../types';
 
 const SHELVES: ('All' | BookShelf)[] = [
@@ -28,6 +29,8 @@ export const BooksLibrary: React.FC<BooksLibraryProps> = ({ onBack }) => {
   const [zoom, setZoom] = useState(1);
   const [readMode, setReadMode] = useState<'pages' | 'pdf'>('pages');
   const [elapsedSec, setElapsedSec] = useState(0);
+  const [resolvedPdfUrl, setResolvedPdfUrl] = useState<string | null>(null);
+  const [resolvedPageImg, setResolvedPageImg] = useState<string | null>(null);
 
   const minSec = state.settings.pointRules.readingMinSeconds;
   const todayEng = getEngagement(getTodayKey());
@@ -37,7 +40,7 @@ export const BooksLibrary: React.FC<BooksLibraryProps> = ({ onBack }) => {
     [state.books, shelf]
   );
 
-  // Anti-abuse minimum reading timer
+  // Uniform anti-abuse timer across ALL books (D-06 fix)
   useEffect(() => {
     if (!activeBook) return;
     setElapsedSec(0);
@@ -45,20 +48,73 @@ export const BooksLibrary: React.FC<BooksLibraryProps> = ({ onBack }) => {
       setElapsedSec((s) => (s < minSec ? s + 1 : s));
     }, 1000);
     return () => window.clearInterval(id);
-  }, [activeBook, pageIdx, minSec]);
+  }, [activeBook?.id, pageIdx, minSec]);
+
+  // On-demand PDF loader (releases memory on exit)
+  useEffect(() => {
+    let active = true;
+    let revoke: string | null = null;
+    if (!activeBook) {
+      setResolvedPdfUrl(null);
+      return;
+    }
+    if (activeBook.pdfAssetKey) {
+      getAssetObjectUrl(activeBook.pdfAssetKey).then((url) => {
+        if (!active) { if (url) URL.revokeObjectURL(url); return; }
+        revoke = url;
+        setResolvedPdfUrl(url);
+      });
+    } else {
+      setResolvedPdfUrl(activeBook.pdfUrl || null);
+    }
+    return () => {
+      active = false;
+      if (revoke) URL.revokeObjectURL(revoke);
+    };
+  }, [activeBook?.id, activeBook?.pdfAssetKey, activeBook?.pdfUrl]);
+
+  // Page-by-page JPEG loader (loads ONLY active page into RAM!)
+  useEffect(() => {
+    let active = true;
+    let revoke: string | null = null;
+    if (!activeBook) {
+      setResolvedPageImg(null);
+      return;
+    }
+    const key = activeBook.jpegAssetKeys?.[pageIdx];
+    const url = activeBook.jpegPages?.[pageIdx];
+    if (key) {
+      getAssetObjectUrl(key).then((objUrl) => {
+        if (!active) { if (objUrl) URL.revokeObjectURL(objUrl); return; }
+        revoke = objUrl;
+        setResolvedPageImg(objUrl);
+      });
+    } else {
+      setResolvedPageImg(url || null);
+    }
+    return () => {
+      active = false;
+      if (revoke) URL.revokeObjectURL(revoke);
+    };
+  }, [activeBook?.id, pageIdx, activeBook?.jpegAssetKeys, activeBook?.jpegPages]);
+
+  const getActualPageCount = (b: BookItem): number => {
+    const uploadedCount = b.jpegAssetKeys?.length || 0;
+    const urlCount = b.jpegPages?.length || 0;
+    const sampleCount = b.samplePages?.length || 0;
+    return Math.max(uploadedCount, urlCount, sampleCount, 1);
+  };
 
   const openBook = (book: BookItem) => {
     setActiveBook(book);
     setPageIdx(0);
     setZoom(1);
-    setReadMode(book.format === 'PDF' && book.pdfUrl ? 'pdf' : 'pages');
+    setReadMode(book.format === 'PDF' && (book.pdfUrl || book.pdfAssetKey) ? 'pdf' : 'pages');
   };
 
   if (activeBook) {
-    const samplePages = activeBook.samplePages || [];
-    const totalPages = activeBook.jpegPages?.length || samplePages.length || 1;
-    const currentPageObj = samplePages[pageIdx] || samplePages[0];
-    const currentJpeg = activeBook.jpegPages?.[pageIdx];
+    const totalPages = getActualPageCount(activeBook);
+    const currentPageObj = activeBook.samplePages?.[pageIdx] || activeBook.samplePages?.[0];
     const pageNumber = pageIdx + 1;
     const readKey = `${activeBook.id}:${pageNumber}`;
     const alreadyClaimed = todayEng.completedReads.includes(readKey);
@@ -68,7 +124,7 @@ export const BooksLibrary: React.FC<BooksLibraryProps> = ({ onBack }) => {
       <div className="app-shell">
         <ScreenHeader
           title={activeBook.title}
-          subtitle={`${activeBook.shelf} • ${activeBook.format} Reader`}
+          subtitle={`${activeBook.shelf} • Page ${pageNumber} of ${totalPages}`}
           theme={state.theme}
           onBack={() => setActiveBook(null)}
           onToggleTheme={toggleTheme}
@@ -89,7 +145,7 @@ export const BooksLibrary: React.FC<BooksLibraryProps> = ({ onBack }) => {
               </button>
             </div>
             <div className="row">
-              {activeBook.pdfUrl && (
+              {resolvedPdfUrl && (
                 <button
                   className={`tab-btn ${readMode === 'pdf' ? 'active' : ''}`}
                   onClick={() => setReadMode(readMode === 'pdf' ? 'pages' : 'pdf')}
@@ -101,29 +157,23 @@ export const BooksLibrary: React.FC<BooksLibraryProps> = ({ onBack }) => {
             </div>
           </div>
 
-          {/* Reading Area */}
-          {readMode === 'pdf' && activeBook.pdfUrl ? (
+          {readMode === 'pdf' && resolvedPdfUrl ? (
             <div className="card stack">
               <iframe
                 title={activeBook.title}
-                src={activeBook.pdfUrl}
+                src={resolvedPdfUrl}
                 style={{ width: '100%', height: 420, border: '1px solid var(--border)', borderRadius: 10 }}
               />
-              <a
-                href={activeBook.pdfUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="btn btn-outline btn-sm"
-              >
+              <a href={resolvedPdfUrl} target="_blank" rel="noreferrer" className="btn btn-outline btn-sm">
                 <ExternalLink size={14} /> Open Full PDF in Viewer
               </a>
             </div>
           ) : (
             <div className="card stack" style={{ overflowX: 'auto' }}>
               <div style={{ fontSize: `${zoom}em`, transition: 'font-size 0.15s ease' }}>
-                {currentJpeg ? (
+                {resolvedPageImg ? (
                   <img
-                    src={currentJpeg}
+                    src={resolvedPageImg}
                     alt={`${activeBook.title} page ${pageNumber}`}
                     loading="lazy"
                     style={{ width: `${Math.round(zoom * 100)}%`, maxWidth: 'none', borderRadius: 10, border: '1px solid var(--border)' }}
@@ -167,13 +217,13 @@ export const BooksLibrary: React.FC<BooksLibraryProps> = ({ onBack }) => {
                     </div>
                   </div>
                 ) : (
-                  <div className="empty-state">No pages attached yet. Owner can upload PDF/JPEG URLs from Admin Panel.</div>
+                  <div className="empty-state">Owner can upload full PDF or JPEG pages directly from Admin CMS.</div>
                 )}
               </div>
             </div>
           )}
 
-          {/* Pagination Controls */}
+          {/* Pagination */}
           <div className="row-between">
             <button
               className="btn btn-outline btn-sm"
@@ -191,12 +241,12 @@ export const BooksLibrary: React.FC<BooksLibraryProps> = ({ onBack }) => {
             </button>
           </div>
 
-          {/* Anti-Abuse Reading Points Card */}
+          {/* Uniform Reading Timer Card (D-06 fix) */}
           <div className="card card-gold stack" style={{ gap: 8 }}>
             <div className="row-between">
               <div className="row">
                 <Award size={18} color="#C89B3C" />
-                <strong style={{ fontSize: '0.86rem' }}>Ruku / Hadees Reading Points</strong>
+                <strong style={{ fontSize: '0.86rem' }}>Reading Duration Reward</strong>
               </div>
               <span className="badge badge-gold">+{state.settings.pointRules.readingPerRukuOrHadees} pts</span>
             </div>
@@ -208,8 +258,8 @@ export const BooksLibrary: React.FC<BooksLibraryProps> = ({ onBack }) => {
                 {alreadyClaimed
                   ? 'Already claimed for this page today.'
                   : timerReady
-                  ? 'Reading duration verified! Claim your points.'
-                  : `Anti-abuse timer: read ${minSec - elapsedSec}s more`}
+                  ? `Duration verified (${minSec}s)! Claim your points.`
+                  : `Read ${minSec - elapsedSec}s more (uniform ${minSec}s rule)`}
               </span>
               <button
                 className="btn btn-primary btn-sm"
@@ -231,13 +281,14 @@ export const BooksLibrary: React.FC<BooksLibraryProps> = ({ onBack }) => {
     <div className="app-shell">
       <ScreenHeader
         title="Digital Books Library"
-        subtitle="PDF & JPEG shelves with smooth zoom/scroll"
+        subtitle="On-demand PDF & JPEG reader • Low-RAM mode"
         theme={state.theme}
         onBack={onBack}
         onToggleTheme={toggleTheme}
       />
 
       <div className="screen-body">
+        {/* Full Non-Clipped Shelf Tabs (D-05 fix) */}
         <div className="tabs">
           {SHELVES.map((s) => (
             <button
@@ -251,29 +302,34 @@ export const BooksLibrary: React.FC<BooksLibraryProps> = ({ onBack }) => {
         </div>
 
         <div className="home-grid">
-          {filteredBooks.map((book) => (
-            <button
-              key={book.id}
-              type="button"
-              className="nav-card"
-              onClick={() => openBook(book)}
-            >
-              <div className="row-between" style={{ width: '100%' }}>
-                <div className="nav-card-icon">
-                  <BookOpen size={20} />
+          {filteredBooks.map((book) => {
+            const actualPages = getActualPageCount(book);
+            return (
+              <button
+                key={book.id}
+                type="button"
+                className="nav-card"
+                onClick={() => openBook(book)}
+              >
+                <div className="row-between" style={{ width: '100%', flexWrap: 'wrap', gap: 4 }}>
+                  <div className="nav-card-icon">
+                    <BookOpen size={20} />
+                  </div>
+                  <span className="badge badge-gold">{book.format}</span>
                 </div>
-                <span className="badge badge-gold">{book.format}</span>
-              </div>
-              <div className="nav-card-title">{book.title}</div>
-              <div className="muted" style={{ fontSize: '0.72rem', fontWeight: 600 }}>{book.shelf}</div>
-              <div className="nav-card-desc">{book.description}</div>
-              <span className="badge" style={{ marginTop: 'auto' }}>+{book.pointsPerRead} pts / read</span>
-            </button>
-          ))}
+                <div className="nav-card-title">{book.title}</div>
+                <div className="muted" style={{ fontSize: '0.72rem', fontWeight: 600 }}>
+                  {book.shelf} • {actualPages} {actualPages === 1 ? 'page' : 'pages'}
+                </div>
+                <div className="nav-card-desc">{book.description}</div>
+                <span className="badge" style={{ marginTop: 'auto' }}>+{state.settings.pointRules.readingPerRukuOrHadees} pts / read</span>
+              </button>
+            );
+          })}
         </div>
 
         {filteredBooks.length === 0 && (
-          <div className="card empty-state">No books in this shelf yet. Owner can add PDF or JPEG books from the Admin Panel.</div>
+          <div className="card empty-state">No books in this shelf yet. Upload PDF or JPEG pages from Admin CMS.</div>
         )}
       </div>
 

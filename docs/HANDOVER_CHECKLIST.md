@@ -1,73 +1,62 @@
-# NOORMSQ — Google Play Store & Owner Handover Checklist
+# NOORMSQ v2.0.0 — Complete Android Improvement, Architecture & Handover Summary
 
-**App Name:** Noormsq (`Noormsq (Deeni Tracker, Library & Rewards)`)
-**Package Name / Application ID:** `com.noormsq.app`
-**Version Name / Code:** `1.0.0` (`1`)
-**App Owner:** Mohammad Sajid Qureshi
-**Mobile:** `9131585326` | **Email:** `bhopalisq@gmail.com`
+**App Name:** Noormsq (`Noormsq — Quizzes, Library, Portals & Utility`)
+**Package Name:** `com.noormsq.app` | **Version:** `2.0.0` (`versionCode 2`)
+**App Owner:** Mohammad Sajid Qureshi (`+91 9131585326`, `bhopalisq@gmail.com`)
 
 ---
 
-## 14-Item Play Store Handover Checklist
+## Defect Fixes Implemented (D-01 to D-18)
 
-| # | Requirement | Status / Location |
+| ID | Status | Implementation |
 |---|---|---|
-| 1 | **Signed AAB File (`.aab`)** | Generated automatically by `.github/workflows/build-android.yml` (Artifact: `noormsq-release-aab`). |
-| 2 | **Signed APK File (`.apk`)** | Generated automatically by `.github/workflows/build-android.yml` with the exact same signing key (Artifact: `noormsq-release-apk`). |
-| 3 | **Release Keystore & Passwords** | Store in GitHub Secrets: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Keep offline backup + `.pem` upload certificate! |
-| 4 | **Complete Source Code** | Full unencrypted React + TypeScript + Vite + Capacitor Android project in this repository. |
-| 5 | **Package Name & Symbols** | `com.noormsq.app` • Version `1.0.0` (`versionCode 1`) • R8 `mapping.txt` generated when minify is enabled in release builds. |
-| 6 | **Admin Panel & Backend Transfer** | Built-in password-protected Admin Panel (default password: `NoormsqAdmin@2026` — change inside *Rules & Backup* immediately!). Optional free-tier Firebase config hook in `src/services/firebase.ts` ready for `bhopalisq@gmail.com`. |
-| 7 | **Ad Account & `app-ads.txt`** | Dynamic Ad Unit IDs configurable in Admin Panel (*Ads & Support*). Template file at `public/app-ads.txt`. |
-| 8 | **Store Graphics (Exact Sizes)** | All 6 PNG assets in `play-store-assets/`: Icon (`512x512`), Feature Graphic (`1024x500`), 4 Phone Screenshots (`1080x1920`). |
-| 9 | **Store Listing Copy** | See exact copy below (Title ≤ 30 chars, Short ≤ 80 chars, Full ≤ 4000 chars). |
-| 10 | **Privacy Policy URL** | `docs/PRIVACY_POLICY.html` — host on GitHub Pages for a free live HTTPS URL. |
-| 11 | **Account Deletion URL** | `docs/ACCOUNT_DELETION.html` + in-app *Profile & History → Request Deletion*. |
-| 12 | **Data Safety Form Sheet** | See table below. |
-| 13 | **Manifest Permission Check** | `android/app/src/main/AndroidManifest.xml` requests **ONLY** `INTERNET` and `POST_NOTIFICATIONS`. Zero Contacts, Call Logs, Camera, SMS, or Location. |
-| 14 | **Demo Login for Reviewers** | Login ID: `demo@noormsq.app` • Password: `Noormsq@123` • OTP Bypass: `123456`. |
+| D-01 | Fixed | `MediaCenter.tsx` supports real streaming/uploaded MP3 & MP4 + playable Web Audio preview fallback, buffering indicator, Play/Pause/Seek/Speed & live countdown timer (`Listen 15s` → `Claim`). |
+| D-02 | Fixed | Strict ID deduplication in `MediaCenter.tsx`; counts match Home Dashboard exactly; Admin CMS CRUD + direct upload. |
+| D-03 | Fixed | Horizontal scrollable tabs with `flex: 0 0 auto; white-space: nowrap;` — zero clipped labels. |
+| D-04 | Fixed | `BooksLibrary.tsx` shows exact actual page counts, supports real on-demand PDF & page-by-page JPEG reading via IndexedDB direct uploads + HTTPS cloud URLs. |
+| D-05 | Fixed | Full unclipped library shelf tabs across all screen sizes. |
+| D-06 | Fixed | Uniform reading & listening timer driven by `state.settings.pointRules.readingMinSeconds` / `mediaMinSeconds` (default `15s`). |
+| D-07 | Fixed | Complete accurate wording (e.g., Zuhr: `4 Sunnat Muakkadah + 4 Farz + 2 Sunnat Muakkadah (+ 2 Nafl)`). |
+| D-08 | Fixed | Unclipped tracker sub-tabs (`Farz & Wajib`, `Khas / Waqt`, `Nafil & Special`). |
+| D-09 | Fixed | Points badges dynamically synced to Admin rules. |
+| D-10 | Fixed | Replaced `20,000` with **`5,000 points = ₹5`** across app, wallet, hero progress bar, rules, defaults, and docs (with `2,500` halfway milestone pin). |
+| D-11 | Fixed | Displayed rules dynamically read from `state.settings.pointRules` (default `15s` timer, `1,000 pts/day` cap, `5,000 pts = ₹5`). |
+| D-12 | Fixed | Added `dedupeKey` idempotency guard & rapid-tap cooldown lock in `AppContext.tsx` + Admin **"Clear Test Data / Logs"** tool. |
+| D-13 | Fixed | Support screen accepts owner's real QR image upload (IndexedDB or URL) + exact mandatory compliance disclaimer text. |
+| D-14 | Fixed | Removed all visible password/PIN hints from Admin login screen; secure password change inside *Rules, Cache & PIN*. |
+| D-15 | Fixed | All Admin CMS tabs & badges use `white-space: nowrap; flex-shrink: 0;` — zero wrapping or clipping. |
+| D-16 | Fixed | Direct device upload (`<input type="file">`) in Admin CMS for PDF, multiple JPEG pages, MP3 audio, MP4 video, Ad Slot posters/brochures/promos, and Support QR image — stored cleanly in IndexedDB (`src/services/mediaCache.ts`). |
+| D-17 | Fixed | Dedicated stacked bottom dock reserves full space for **TV Ticker Strip** + **Fixed AdMob Banner** so zero text/buttons overlap. Admin CMS controls Live Banner, Interstitial & Rewarded Unit IDs. |
+| D-18 | Fixed | `@capacitor/app` hardware Back Button listener in `App.tsx` closes open modals first, pops screen history stack, and uses double-tap-to-exit from Home root. |
 
 ---
 
-## Store Listing Copy
-
-- **App Title (7/30 chars):** `Noormsq`
-- **Short Description (76/80 chars):** `Daily Namaz tracker, Islamic books, Bayanaat, Tafseer & points in one app.`
-- **Full Description:**
-  Noormsq is a clean, fast, distraction-free Islamic daily companion designed with soothing day and night themes so you can track prayers, read authentic books, and listen to Bayanaat and Tafseer comfortably on any Android phone.
-
-  Key Features:
-  - Daily Namaz Tracker covering Farz & Wajib (Fajr, Zuhr, Asr, Maghrib, Isha, Witr), Khas / Waqt (Tahajjud, Ishraq, Chasht, Awwabeen), and Nafil / Special prayers with one-tap checkmarks, daily reset, and historical logs.
-  - Tri-Lingual Prayer Details: Tap any prayer to read Fayde (benefits), Nuksan/Tanbeeh (warnings), and a Quranic verse with reference and translations in Urdu, English, and Hindi.
-  - Digital Books Library: Organized shelves for Quran Shareef, Hadees Shareef, Fazail-e-Amaal, Fazail-e-Sadaqat, Bahishti Zewar, and Manzil supporting PDF and JPEG reading with zoom and pagination.
-  - Audio, Video & Bayanaat Center: Built-in player with play, pause, seek bar, speed control, and buffering status.
-  - Activity Points & 20,000-Point Reward Wallet: Track daily consistency toward the 5,000-point milestone and 20,000-point (₹5) voluntary reward workflow with anti-abuse duration and daily caps.
-  - Optional Voluntary Support: All app features and content remain 100% free with zero obligation or compulsion.
-  - Safe-Mode Permissions: Requests only Notification permission for daily Namaz reminders. No access to Contacts, Call Logs, Camera, SMS, or Location.
+## Heavy Data (80 GB Video + 150 GB Audio) & Auto-Cache Architecture
+- **APK stays ultra-light (~4 MB):** Heavy media streams from external cloud/server HTTPS URLs using `preload="metadata"` chunk buffering.
+- **Immediate RAM release:** Unmounting or switching player pauses, clears `src`, calls `load()`, and revokes temporary ObjectURLs.
+- **Page-by-Page on-demand loading:** Only the active JPEG page is loaded into memory.
+- **Auto-Cache limit & Manual Clear Cache:** `src/services/mediaCache.ts` auto-prunes oldest temporary cache entries exceeding `maxCacheMb` (default `100 MB`) and exposes a one-tap **Clear Cache / कैश साफ करें** button in Profile & Admin CMS.
+- **Isolated 5-slot ad records:** Each Business Ad Slot (1–5) updates independently.
 
 ---
 
-## Play Console Data Safety Sheet
-
-| Data Type | Collected | Shared | Encrypted in Transit | Purpose |
-|---|---|---|---|---|
-| Name, Age, Gender | Yes | No | Yes (HTTPS) | Account profile & personalization |
-| Mobile Number / Login ID | Yes | No | Yes (HTTPS) | Authentication, OTP verification & payouts |
-| App Activity (Namaz, Reading, Media, Points) | Yes | No | Yes (HTTPS) | Core app tracking & reward verification |
-| UPI ID / Mobile (optional at 20,000 pts) | Optional | No | Yes (HTTPS) | Processing voluntary ₹5 reward payout |
-| Contacts / Call Logs / Camera / SMS / Location | **No** | **No** | N/A | Not requested |
+## New Features Added
+1. **5-Slot Business Advertisement Pages (`SponsoredAds.tsx`)** — Independent profile pages with `Sponsored / Ad` badge, poster, PDF brochure, audio/video promo, address, contact person, Call/WhatsApp, Facebook/Instagram/YouTube/Website links, and validity.
+2. **TV News-Style Ticker Strip (`BottomBannerAd.tsx`)** — Smooth scrolling marquee stacked cleanly above the AdMob banner (Admin editable + ON/OFF toggle).
+3. **50-Question Practice Quizzes (`QuizCenter.tsx` + `src/constants/quizData.ts`)** — 5 real unique 50-question sets (`ITI`, `School`, `PSC`, `GK`, `Mock Test` = **250 questions**!), optional Rewarded Video Ad for hint, Interstitial Ad on submit, flower/confetti animation + Web Audio chime + shareable/downloadable **Noormsq Appreciation / Practice Participation Card** PNG with user's photo/name and owner contact (zero govt/board/degree/job guarantee text!).
+4. **Useful Government & Public Website Portal Links (`UsefulLinks.tsx`)** — Direct official URLs (e-Shram, PAN, Aadhaar, Ration Card, Samagra ID, DigiLocker, Voter Portal) opening externally. Zero IDs or OTPs collected inside Noormsq.
+5. **Exact Compliance Disclaimer & Public Overview (`OptionalSupport.tsx`)** — Verbatim wording from v9 blueprint.
 
 ---
 
-## Generating a Permanent Release Keystore (One-Time, Owner Controlled)
+## Play Store Neutral Public Overview
+- **App Title:** `Noormsq`
+- **Short Description:** `50-question practice quizzes, official portal links, books, media & utility.`
+- **Full Description:** Clean multi-utility learning and personal productivity app featuring 50-question practice quizzes (ITI, School, PSC, GK, Mock Test) with appreciation cards, direct shortcuts to public official portals (e-Shram, PAN, Aadhaar, Ration Card, Samagra ID), 5-slot sponsored business pages & ticker (Contact: Mohammad Sajid Qureshi, +91 9131585326), on-demand PDF/JPEG library & media player, daily tracker, and 5,000-point (₹5) reward wallet. No government IDs or OTPs are collected inside the app; only Notification permission (`POST_NOTIFICATIONS`) and Internet access are requested.
 
-Run this once locally or in a secure environment and save the `.jks` file and passwords safely:
-
-```bash
-keytool -genkey -v -keystore noormsq-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias noormsq
-```
-
-Then export base64 for GitHub Actions secret `ANDROID_KEYSTORE_BASE64`:
-```bash
-base64 -w 0 noormsq-release.jks
-```
+## Handover Items (Required Before Final Play Store Release)
+- Complete source code (this repository)
+- Permanent owner Release Keystore (`.jks`) + passwords stored in GitHub Secrets (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`)
+- `noormsq-release.aab` & `noormsq-release.apk` (built automatically by GitHub Actions on every push/tag)
+- Optional: enable `minifyEnabled true` in `android/app/build.gradle` with Capacitor keep rules to generate R8 `mapping.txt`
+- Live HTTPS URLs for `docs/PRIVACY_POLICY.html` & `docs/ACCOUNT_DELETION.html` (ready for GitHub Pages)

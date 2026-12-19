@@ -1,7 +1,7 @@
 {
   "name": "noormsq-app",
-  "version": "1.0.0",
-  "description": "Noormsq — Deeni Tracker, Digital Books Library, Bayanaat & Rewards",
+  "version": "2.0.0",
+  "description": "Noormsq — Quizzes, Library, Official Portals, 5-Slot Business Ads & Utility",
   "type": "module",
   "main": "index.js",
   "scripts": {

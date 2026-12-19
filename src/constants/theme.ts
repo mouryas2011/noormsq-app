@@ -1,14 +1,18 @@
 export const APP_INFO = {
   name: 'Noormsq',
-  fullTitle: 'Noormsq (Deeni Tracker, Library & Rewards)',
+  fullTitle: 'Noormsq — Quizzes, Library, Portals & Utility',
   packageName: 'com.noormsq.app',
-  versionName: '1.0.0',
-  versionCode: 1,
+  versionName: '2.0.0',
+  versionCode: 2,
   ownerName: 'Mohammad Sajid Qureshi',
   ownerMobile: '9131585326',
   ownerEmail: 'bhopalisq@gmail.com',
+  defaultTickerText:
+    'अपने बिज़नेस, स्कूल, कोचिंग, दुकान, हॉस्टल, टिफिन या सोशल मीडिया का विज्ञापन Noormsq ऐप पर लगवाने के लिए संपर्क करें: Mohammad Sajid Qureshi (9131585326)',
   disclosureText:
     'Optional Support: If this app benefits you and you wish to support its upkeep voluntarily, you are welcome to contribute. All features and content remain free with no obligation or compulsion.',
+  complianceDisclaimer:
+    'Notice & Compliance Disclaimer: All features, practice quizzes (ITI, School, PSC, GK, Mock Tests), reading/media resources, 5-slot sponsored business pages/ticker, external portal links, and optional support in Noormsq are provided strictly for lawful, voluntary, and informational/personal utility in compliance with Google Play policies, social media guidelines, cyber safety laws, and educational/institutional rules. Noormsq does not collect government IDs or OTPs; external portals operate independently under their own rules.',
 } as const;
 
 export const COLORS = {
@@ -23,10 +27,10 @@ export const COLORS = {
 export const AVATAR_OPTIONS = [
   { id: 'crescent', label: 'Crescent', bg: '#163D2D', fg: '#C89B3C', symbol: '☾' },
   { id: 'emerald', label: 'Emerald', bg: '#2B664C', fg: '#F7FAF8', symbol: '✦' },
-  { id: 'gold', label: 'Lantern', bg: '#C89B3C', fg: '#163D2D', symbol: '۞' },
-  { id: 'slate', label: 'Calm', bg: '#243C32', fg: '#E6D3A3', symbol: '◈' },
-  { id: 'oasis', label: 'Leaf', bg: '#1E523B', fg: '#F7FAF8', symbol: '✿' },
-  { id: 'dawn', label: 'Dawn', bg: '#3E5F4E', fg: '#F4D58D', symbol: '☼' },
+  { id: 'gold', label: 'Star', bg: '#C89B3C', fg: '#163D2D', symbol: '★' },
+  { id: 'slate', label: 'Book', bg: '#243C32', fg: '#E6D3A3', symbol: '◈' },
+  { id: 'oasis', label: 'Focus', bg: '#1E523B', fg: '#F7FAF8', symbol: '✿' },
+  { id: 'dawn', label: 'Scholar', bg: '#3E5F4E', fg: '#F4D58D', symbol: '☼' },
 ] as const;
 
 export function getTodayKey(): string {
