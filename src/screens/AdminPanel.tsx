@@ -90,11 +90,18 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
   } = useApp();
 
   const [unlocked, setUnlocked] = useState(false);
-  const [loginStage, setLoginStage] = useState<'password' | 'totp'>('password');
+  const [loginStage, setLoginStage] = useState<'password' | 'totp' | 'reset'>('password');
   const [userIdInput, setUserIdInput] = useState('');
   const [passInput, setPassInput] = useState('');
   const [totpInput, setTotpInput] = useState('');
   const [useRecoveryMode, setUseRecoveryMode] = useState(false);
+  // Secure Reset Password fields
+  const [resetUserId, setResetUserId] = useState('');
+  const [resetContact, setResetContact] = useState('');
+  const [resetVerifyCode, setResetVerifyCode] = useState('');
+  const [resetNewPass, setResetNewPass] = useState('');
+  const [resetConfirmPass, setResetConfirmPass] = useState('');
+  const [resetSuccessMsg, setResetSuccessMsg] = useState('');
   const [authErr, setAuthErr] = useState('');
   const [failedAttempts, setFailedAttempts] = useState(0);
   const [lockoutUntil, setLockoutUntil] = useState(0);
@@ -273,6 +280,67 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
       return;
     }
 
+    if (loginStage === 'reset') {
+      const idOk = resetUserId.trim().toLowerCase() === (state.settings.adminUserId || '').trim().toLowerCase();
+      const contactClean = resetContact.trim().toLowerCase();
+      const mobileDigits = resetContact.replace(/\D/g, '');
+      const contactOk =
+        contactClean === APP_INFO.ownerEmail.toLowerCase() ||
+        mobileDigits === APP_INFO.ownerMobile ||
+        mobileDigits === `91${APP_INFO.ownerMobile}`;
+
+      if (!idOk || !contactOk) {
+        recordFailedAttempt('Owner verification failed. Check User ID & Email/Mobile.');
+        return;
+      }
+
+      // If 2FA is active, require live 6-digit TOTP OR one-time recovery code
+      if (state.settings.admin2FA?.enabled && state.settings.admin2FA?.secret) {
+        const totpOk = await verifyTotpCode(state.settings.admin2FA.secret, resetVerifyCode, 1);
+        let recoveryUsedHash: string | null = null;
+        if (!totpOk) {
+          const codeHash = await hashRecoveryCode(resetVerifyCode);
+          if (state.settings.admin2FA.recoveryCodeHashes.includes(codeHash)) {
+            recoveryUsedHash = codeHash;
+          } else {
+            recordFailedAttempt('Invalid 6-digit Authenticator code or recovery code.');
+            return;
+          }
+        }
+        if (recoveryUsedHash) {
+          adminUpdateSettings({
+            admin2FA: {
+              ...state.settings.admin2FA,
+              recoveryCodeHashes: state.settings.admin2FA.recoveryCodeHashes.filter((h) => h !== recoveryUsedHash),
+            },
+          });
+        }
+      }
+
+      if (resetNewPass.length < 8) {
+        setAuthErr('New password must be at least 8 characters.');
+        return;
+      }
+      if (resetNewPass !== resetConfirmPass) {
+        setAuthErr('Passwords do not match.');
+        return;
+      }
+
+      const newHash = await hashAdminPassword(resetNewPass);
+      adminUpdateSettings({ adminPasswordHash: newHash });
+      setFailedAttempts(0);
+      setAuthErr('');
+      setResetUserId('');
+      setResetContact('');
+      setResetVerifyCode('');
+      setResetNewPass('');
+      setResetConfirmPass('');
+      setResetSuccessMsg('Admin password reset successfully! Sign in with your new password.');
+      setLoginStage('password');
+      showToast('Admin password updated securely (SHA-256 hashed).');
+      return;
+    }
+
     if (loginStage === 'password') {
       const idMatch = userIdInput.trim().toLowerCase() === (state.settings.adminUserId || '').trim().toLowerCase();
       const inputHash = await hashAdminPassword(passInput);
@@ -326,7 +394,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
       <div className="app-shell">
         <ScreenHeader
           title="Owner Admin CMS"
-          subtitle={loginStage === 'totp' ? 'Step 2 of 2 • Two-Factor Authentication' : 'Protected self-service management'}
+          subtitle={
+            loginStage === 'totp'
+              ? 'Step 2 of 2 • Two-Factor Authentication'
+              : loginStage === 'reset'
+              ? 'Secure Owner Password Reset'
+              : 'Protected self-service management'
+          }
           theme={state.theme}
           onBack={onBack}
           onToggleTheme={toggleTheme}
@@ -337,19 +411,32 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
               <div className="row" style={{ gap: 8 }}>
                 <Lock size={22} color="#C89B3C" />
                 <h2 style={{ margin: 0, fontSize: '1.1rem' }}>
-                  {loginStage === 'totp' ? '2FA Verification' : 'Owner Verification'}
+                  {loginStage === 'totp'
+                    ? '2FA Verification'
+                    : loginStage === 'reset'
+                    ? 'Reset Admin Password'
+                    : 'Owner Verification'}
                 </h2>
               </div>
               {state.settings.admin2FA?.enabled && <span className="badge badge-paid">2FA ON</span>}
             </div>
             <p className="muted" style={{ margin: 0 }}>
               {loginStage === 'password'
-                ? 'Enter your secure Admin Password to continue.'
+                ? 'Enter your secure Admin User ID & Password to continue.'
+                : loginStage === 'reset'
+                ? state.settings.admin2FA?.enabled
+                  ? 'Verify your Admin User ID, registered Email or Mobile, AND your 6-digit Authenticator / recovery code to set a new password.'
+                  : 'Verify your Admin User ID and registered Email or Mobile number to set a new password.'
                 : useRecoveryMode
                 ? 'Enter one of your 8 one-time recovery codes (XXXX-XXXX). It will be consumed after login.'
                 : 'Enter the 6-digit code from Google Authenticator, Microsoft Authenticator, or Authy.'}
             </p>
             {authErr && <div style={{ color: 'var(--danger)', fontSize: '0.82rem', fontWeight: 600 }}>{authErr}</div>}
+            {resetSuccessMsg && loginStage === 'password' && (
+              <div className="card" style={{ background: 'var(--success-soft)', borderColor: 'var(--success)', color: 'var(--success)', padding: 9, fontSize: '0.8rem' }}>
+                {resetSuccessMsg}
+              </div>
+            )}
 
             {loginStage === 'password' ? (
               <div className="stack" style={{ gap: 10 }}>
@@ -375,6 +462,74 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
                     placeholder="Enter Admin Password"
                     value={passInput}
                     onChange={(e) => setPassInput(e.target.value)}
+                    disabled={isLockedOut}
+                    required
+                  />
+                </div>
+              </div>
+            ) : loginStage === 'reset' ? (
+              <div className="stack" style={{ gap: 10 }}>
+                <div className="field">
+                  <label>Registered Admin User ID</label>
+                  <input
+                    className="input"
+                    type="text"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    placeholder="Enter Admin User ID"
+                    value={resetUserId}
+                    onChange={(e) => setResetUserId(e.target.value)}
+                    disabled={isLockedOut}
+                    required
+                  />
+                </div>
+                <div className="field">
+                  <label>Registered Owner Email or Mobile</label>
+                  <input
+                    className="input"
+                    type="text"
+                    autoCapitalize="none"
+                    placeholder="Enter registered email or 10-digit mobile"
+                    value={resetContact}
+                    onChange={(e) => setResetContact(e.target.value)}
+                    disabled={isLockedOut}
+                    required
+                  />
+                </div>
+                {state.settings.admin2FA?.enabled && (
+                  <div className="field">
+                    <label>6-Digit 2FA Code or Recovery Code</label>
+                    <input
+                      className="input"
+                      type="text"
+                      placeholder="000000 or XXXX-XXXX"
+                      value={resetVerifyCode}
+                      onChange={(e) => setResetVerifyCode(e.target.value)}
+                      disabled={isLockedOut}
+                      required
+                    />
+                  </div>
+                )}
+                <div className="field">
+                  <label>New Admin Password (8+ chars)</label>
+                  <input
+                    className="input"
+                    type="password"
+                    placeholder="Create strong new password"
+                    value={resetNewPass}
+                    onChange={(e) => setResetNewPass(e.target.value)}
+                    disabled={isLockedOut}
+                    required
+                  />
+                </div>
+                <div className="field">
+                  <label>Confirm New Password</label>
+                  <input
+                    className="input"
+                    type="password"
+                    placeholder="Re-enter new password"
+                    value={resetConfirmPass}
+                    onChange={(e) => setResetConfirmPass(e.target.value)}
                     disabled={isLockedOut}
                     required
                   />
@@ -419,8 +574,38 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
                 ? state.settings.admin2FA?.enabled
                   ? 'Continue to 2FA →'
                   : 'Unlock Admin CMS'
+                : loginStage === 'reset'
+                ? 'Verify & Reset Password'
                 : 'Verify & Unlock'}
             </button>
+
+            {loginStage === 'password' && (
+              <button
+                type="button"
+                className="btn btn-outline btn-sm btn-block"
+                onClick={() => {
+                  setLoginStage('reset');
+                  setAuthErr('');
+                  setResetSuccessMsg('');
+                }}
+                disabled={isLockedOut}
+              >
+                Forgot / Reset Admin Password?
+              </button>
+            )}
+
+            {loginStage === 'reset' && (
+              <button
+                type="button"
+                className="btn btn-outline btn-sm btn-block"
+                onClick={() => {
+                  setLoginStage('password');
+                  setAuthErr('');
+                }}
+              >
+                ← Back to Admin Login
+              </button>
+            )}
 
             {loginStage === 'totp' && (
               <div className="row-between" style={{ flexWrap: 'wrap', gap: 6 }}>
@@ -438,7 +623,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
             )}
 
             <div className="muted" style={{ fontSize: '0.73rem', textAlign: 'center' }}>
-              Owner: {APP_INFO.ownerName} • {APP_INFO.ownerEmail}
+              Protected Owner Area • {APP_INFO.ownerName}
             </div>
           </form>
         </div>
