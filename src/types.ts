@@ -9,13 +9,15 @@ export type ScreenId =
   | 'quiz'
   | 'links'
   | 'ads'
-  | 'wallet'
+  | 'progress'
   | 'support'
   | 'admin';
 
 export type ThemeMode = 'day' | 'night';
 
 export type Gender = 'Male' | 'Female';
+
+export type ContentStatus = 'draft' | 'published' | 'hidden';
 
 export type PrayerCategory = 'farz_wajib' | 'khas_waqt' | 'nafil_special';
 
@@ -80,6 +82,9 @@ export interface BookItem {
   jpegAssetKeys?: string[];
   samplePages: BookPageSample[];
   pointsPerRead: number;
+  status?: ContentStatus;
+  sourceVerified?: boolean;
+  contentHash?: string;
   isNew?: boolean;
 }
 
@@ -100,6 +105,9 @@ export interface MediaItem {
   mediaAssetKey?: string;
   thumbnailLabel: string;
   pointsPerComplete: number;
+  status?: ContentStatus;
+  sourceVerified?: boolean;
+  contentHash?: string;
 }
 
 export type QuizCategory = 'ITI' | 'School' | 'PSC' | 'GK' | 'Mock Test';
@@ -119,6 +127,7 @@ export interface QuizSet {
   description: string;
   questions: QuizQuestion[];
   pointsOnComplete: number;
+  status?: ContentStatus;
 }
 
 export interface QuizAttempt {
@@ -153,6 +162,8 @@ export interface SponsoredSlot {
   instagramUrl?: string;
   youtubeUrl?: string;
   websiteUrl?: string;
+  contentHash?: string;
+  status?: ContentStatus;
 }
 
 export interface UsefulLinkItem {
@@ -162,12 +173,20 @@ export interface UsefulLinkItem {
   description: string;
   url: string;
   badge?: string;
+  enabled?: boolean;
 }
 
 export interface TickerConfig {
   enabled: boolean;
   text: string;
   speedSec: number;
+}
+
+export interface DisclaimerConfig {
+  enabled: boolean;
+  text: string;
+  nonAffiliationText: string;
+  linkNoticeHindi: string;
 }
 
 export interface UserProfile {
@@ -184,14 +203,13 @@ export interface UserProfile {
   points: number;
   totalPointsEarned: number;
   createdAt: string;
-  isDemo?: boolean;
 }
 
 export interface ActivityLog {
   id: string;
   userId: string;
   dedupeKey?: string;
-  type: 'namaz' | 'reading' | 'media' | 'quiz' | 'reward_claim' | 'reward_paid' | 'system';
+  type: 'namaz' | 'reading' | 'media' | 'quiz' | 'system';
   title: string;
   detail: string;
   pointsDelta: number;
@@ -199,24 +217,16 @@ export interface ActivityLog {
   timestamp: string;
 }
 
-export type PayoutStatus = 'Pending' | 'Paid' | 'Rejected';
-
-export interface RewardClaim {
+export interface TakedownLog {
   id: string;
-  userId: string;
-  userName: string;
-  userMobile: string;
-  upiOrMobile: string;
-  pointsDeducted: number;
-  amountInr: number;
-  status: PayoutStatus;
-  requestedAt: string;
-  processedAt?: string;
-  transactionRef?: string;
-  adminNote?: string;
+  itemType: 'book' | 'media' | 'quiz' | 'ad_slot' | 'link' | 'upload_blocked';
+  itemTitle: string;
+  reason: string;
+  action: 'hidden' | 'removed' | 'blocked';
+  timestamp: string;
 }
 
-export interface PointRules {
+export interface ProgressRules {
   namazFarzWajib: number;
   namazKhasWaqt: number;
   namazNafil: number;
@@ -230,9 +240,6 @@ export interface PointRules {
   dailyReadingCap: number;
   dailyMediaCap: number;
   dailyTotalPointsCap: number;
-  payoutThreshold: number;
-  milestoneMarker: number;
-  payoutAmountInr: number;
 }
 
 export interface AdConfig {
@@ -248,7 +255,7 @@ export interface AdConfig {
   bannerUnitIdQuiz: string;
   bannerUnitIdLinks: string;
   bannerUnitIdAds: string;
-  bannerUnitIdWallet: string;
+  bannerUnitIdProgress: string;
   bannerUnitIdProfile: string;
   bannerUnitIdSupport: string;
   bannerUnitIdSplashAuth: string;
@@ -262,16 +269,21 @@ export interface SupportConfig {
   contactNote: string;
 }
 
+export interface ExternalLinkRequest {
+  url: string;
+  label: string;
+  kind?: 'portal' | 'policy' | 'deletion' | 'external' | 'social';
+}
+
 export interface AppSettings {
   adminPassword: string;
-  demoLoginEnabled: boolean;
-  demoOtpCode: string;
   notificationsEnabled: boolean;
   maxCacheMb: number;
+  disclaimer: DisclaimerConfig;
   ticker: TickerConfig;
   ads: AdConfig;
   support: SupportConfig;
-  pointRules: PointRules;
+  pointRules: ProgressRules;
 }
 
 export interface DailyEngagement {
@@ -301,7 +313,7 @@ export interface AppState {
   usefulLinks: UsefulLinkItem[];
   engagementByUser: Record<string, Record<string, DailyEngagement>>;
   activityLogs: ActivityLog[];
-  claims: RewardClaim[];
+  takedownLogs: TakedownLog[];
   deletionRequests: { id: string; userId: string; userName: string; contact: string; reason: string; requestedAt: string }[];
   settings: AppSettings;
 }

@@ -7,7 +7,7 @@
  * By default, Noormsq runs 100% locally / offline-first so there is zero hang
  * and zero recurring server dependency. Once the owner pastes their Firebase
  * project config below (or connects via environment variables), sync helpers
- * can push/pull CMS content, user profiles, and ₹5 reward claim statuses.
+ * can push/pull CMS content, user profiles, disclaimers, and moderation logs.
  */
 
 export const FIREBASE_CONFIG = {

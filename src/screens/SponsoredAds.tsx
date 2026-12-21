@@ -12,7 +12,7 @@ interface SponsoredAdsProps {
 }
 
 export const SponsoredAds: React.FC<SponsoredAdsProps> = ({ onBack }) => {
-  const { state, toggleTheme } = useApp();
+  const { state, toggleTheme, openExternalLink } = useApp();
   const [selectedNum, setSelectedNum] = useState<1 | 2 | 3 | 4 | 5>(1);
   const slot: SponsoredSlot =
     state.sponsoredSlots.find((s) => s.slotNumber === selectedNum) || state.sponsoredSlots[0];
@@ -48,122 +48,131 @@ export const SponsoredAds: React.FC<SponsoredAdsProps> = ({ onBack }) => {
     <div className="app-shell">
       <ScreenHeader
         title="5-Slot Business Ads"
-        subtitle="Sponsored advertiser profile pages"
+        subtitle="Sponsored advertiser profile cards"
         theme={state.theme}
         onBack={onBack}
         onToggleTheme={toggleTheme}
       />
 
       <div className="screen-body">
-        {/* Independent Slot Tabs (1 to 5) */}
         <div className="tabs">
           {state.sponsoredSlots.map((s) => (
-            <button
-              key={s.slotNumber}
-              className={`tab-btn ${selectedNum === s.slotNumber ? 'active' : ''}`}
-              onClick={() => setSelectedNum(s.slotNumber)}
-            >
+            <button key={s.slotNumber} className={`tab-btn ${selectedNum === s.slotNumber ? 'active' : ''}`} onClick={() => setSelectedNum(s.slotNumber)}>
               Slot {s.slotNumber}
             </button>
           ))}
         </div>
 
-        {/* Advertiser Profile Page */}
         <div className="card stack" style={{ borderColor: 'var(--gold)', gap: 12 }}>
           <div className="row-between" style={{ flexWrap: 'wrap', gap: 6 }}>
             <span className="badge badge-gold">Sponsored / Ad • Slot {slot.slotNumber}</span>
-            <span className={`badge ${slot.active ? 'badge-paid' : 'badge-rejected'}`}>
-              {slot.active ? 'Active' : 'Inactive'}
+            <span className={`badge ${slot.active && slot.status !== 'hidden' ? 'badge-paid' : 'badge-rejected'}`}>
+              {slot.active && slot.status !== 'hidden' ? 'Active' : 'Hidden'}
             </span>
           </div>
 
-          {posterSrc && (
-            <img
-              src={posterSrc}
-              alt={slot.businessName}
-              loading="lazy"
-              style={{ width: '100%', maxHeight: 280, objectFit: 'cover', borderRadius: 12, border: '1px solid var(--border)' }}
-            />
-          )}
-
-          <div>
-            <h2 style={{ margin: 0, fontSize: '1.18rem' }}>{slot.businessName}</h2>
-            <div className="muted" style={{ fontWeight: 600, fontSize: '0.82rem', color: 'var(--forest)' }}>
-              {slot.categoryLabel}
-            </div>
-          </div>
-
-          <p style={{ margin: 0, fontSize: '0.88rem', lineHeight: 1.5 }}>{slot.description}</p>
-
-          {promoSrc && (
-            <div className="card" style={{ background: 'var(--surface-alt)', padding: 10 }}>
-              <div className="muted" style={{ fontSize: '0.72rem', fontWeight: 700, marginBottom: 6 }}>
-                Sponsored {slot.mediaPromoKind === 'audio' ? 'Audio' : 'Video'} Promo
-              </div>
-              {slot.mediaPromoKind === 'audio' ? (
-                <audio controls preload="metadata" src={promoSrc} style={{ width: '100%' }} />
-              ) : (
-                <video controls playsInline preload="metadata" src={promoSrc} style={{ width: '100%', borderRadius: 10, maxHeight: 220 }} />
+          {!slot.active || slot.status === 'hidden' ? (
+            <div className="empty-state">This sponsored slot is currently hidden by the administrator.</div>
+          ) : (
+            <>
+              {posterSrc && (
+                <img
+                  src={posterSrc}
+                  alt={slot.businessName}
+                  loading="lazy"
+                  style={{ width: '100%', maxHeight: 280, objectFit: 'cover', borderRadius: 12, border: '1px solid var(--border)' }}
+                />
               )}
-            </div>
+
+              <div>
+                <h2 style={{ margin: 0, fontSize: '1.16rem' }}>{slot.businessName}</h2>
+                <div className="muted" style={{ fontWeight: 600, fontSize: '0.82rem', color: 'var(--forest)' }}>
+                  {slot.categoryLabel}
+                </div>
+              </div>
+
+              <p style={{ margin: 0, fontSize: '0.88rem', lineHeight: 1.5 }}>{slot.description}</p>
+
+              {promoSrc && (
+                <div className="card" style={{ background: 'var(--surface-alt)', padding: 10 }}>
+                  <div className="muted" style={{ fontSize: '0.72rem', fontWeight: 700, marginBottom: 6 }}>
+                    Sponsored {slot.mediaPromoKind === 'audio' ? 'Audio' : 'Video'} Promo
+                  </div>
+                  {slot.mediaPromoKind === 'audio' ? (
+                    <audio controls preload="metadata" src={promoSrc} style={{ width: '100%' }} />
+                  ) : (
+                    <video controls playsInline preload="metadata" src={promoSrc} style={{ width: '100%', borderRadius: 10, maxHeight: 220 }} />
+                  )}
+                </div>
+              )}
+
+              {brochureSrc && (
+                <button
+                  type="button"
+                  className="btn btn-outline btn-sm btn-block"
+                  onClick={() => openExternalLink({ url: brochureSrc, label: `${slot.businessName} Brochure`, kind: 'external' })}
+                >
+                  <FileText size={15} /> View PDF Brochure / Catalog
+                </button>
+              )}
+
+              <div className="divider" />
+
+              <div className="stack" style={{ gap: 6, fontSize: '0.84rem' }}>
+                <div className="row"><MapPin size={15} color="#2B664C" style={{ flexShrink: 0 }} /><span>{slot.address}</span></div>
+                <div className="row"><User size={15} color="#2B664C" style={{ flexShrink: 0 }} /><span>Contact: <strong>{slot.contactPerson}</strong></span></div>
+                <div className="row"><Calendar size={15} color="#2B664C" style={{ flexShrink: 0 }} /><span>Validity: {slot.validityLabel}</span></div>
+              </div>
+
+              <div className="grid-2">
+                {phoneDigits && (
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    onClick={() => openExternalLink({ url: `tel:${phoneDigits}`, label: slot.contactPerson, kind: 'external' })}
+                  >
+                    <Phone size={15} /> Call {slot.phoneOrWhatsapp}
+                  </button>
+                )}
+                {waHref && (
+                  <button
+                    type="button"
+                    className="btn btn-gold btn-sm"
+                    onClick={() => openExternalLink({ url: waHref, label: `${slot.businessName} WhatsApp`, kind: 'social' })}
+                  >
+                    <Megaphone size={15} /> WhatsApp
+                  </button>
+                )}
+              </div>
+
+              <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}>
+                {slot.facebookUrl && (
+                  <button type="button" className="btn btn-outline btn-sm" onClick={() => openExternalLink({ url: slot.facebookUrl!, label: 'Facebook', kind: 'social' })}>
+                    <ExternalLink size={13} /> Facebook
+                  </button>
+                )}
+                {slot.instagramUrl && (
+                  <button type="button" className="btn btn-outline btn-sm" onClick={() => openExternalLink({ url: slot.instagramUrl!, label: 'Instagram', kind: 'social' })}>
+                    <ExternalLink size={13} /> Instagram
+                  </button>
+                )}
+                {slot.youtubeUrl && (
+                  <button type="button" className="btn btn-outline btn-sm" onClick={() => openExternalLink({ url: slot.youtubeUrl!, label: 'YouTube', kind: 'social' })}>
+                    <ExternalLink size={13} /> YouTube
+                  </button>
+                )}
+                {slot.websiteUrl && (
+                  <button type="button" className="btn btn-outline btn-sm" onClick={() => openExternalLink({ url: slot.websiteUrl!, label: 'Website', kind: 'external' })}>
+                    <ExternalLink size={13} /> Website
+                  </button>
+                )}
+              </div>
+            </>
           )}
-
-          {brochureSrc && (
-            <a href={brochureSrc} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm btn-block">
-              <FileText size={15} /> View PDF Brochure / Catalog
-            </a>
-          )}
-
-          <div className="divider" />
-
-          <div className="stack" style={{ gap: 6, fontSize: '0.84rem' }}>
-            <div className="row"><MapPin size={15} color="#2B664C" /><span>{slot.address}</span></div>
-            <div className="row"><User size={15} color="#2B664C" /><span>Contact: <strong>{slot.contactPerson}</strong></span></div>
-            <div className="row"><Calendar size={15} color="#2B664C" /><span>Validity: {slot.validityLabel}</span></div>
-          </div>
-
-          <div className="grid-2">
-            {phoneDigits && (
-              <a href={`tel:${phoneDigits}`} className="btn btn-primary btn-sm" style={{ textDecoration: 'none' }}>
-                <Phone size={15} /> Call {slot.phoneOrWhatsapp}
-              </a>
-            )}
-            {waHref && (
-              <a href={waHref} target="_blank" rel="noopener noreferrer" className="btn btn-gold btn-sm" style={{ textDecoration: 'none' }}>
-                <Megaphone size={15} /> WhatsApp
-              </a>
-            )}
-          </div>
-
-          {/* External Social & Website Links */}
-          <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}>
-            {slot.facebookUrl && (
-              <a href={slot.facebookUrl} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm">
-                <ExternalLink size={13} /> Facebook
-              </a>
-            )}
-            {slot.instagramUrl && (
-              <a href={slot.instagramUrl} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm">
-                <ExternalLink size={13} /> Instagram
-              </a>
-            )}
-            {slot.youtubeUrl && (
-              <a href={slot.youtubeUrl} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm">
-                <ExternalLink size={13} /> YouTube
-              </a>
-            )}
-            {slot.websiteUrl && (
-              <a href={slot.websiteUrl} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm">
-                <ExternalLink size={13} /> Website
-              </a>
-            )}
-          </div>
         </div>
 
         <div className="card card-gold" style={{ fontSize: '0.8rem', textAlign: 'center' }}>
-          Want to promote your Business, School, Shop, Hostel, Tiffin, or Social Media here?
-          <br />
-          Contact <strong>{APP_INFO.ownerName} ({APP_INFO.ownerMobile})</strong>
+          For sponsored listing inquiries, contact <strong>{APP_INFO.ownerName} (+91 {APP_INFO.ownerMobile})</strong> • {APP_INFO.ownerEmail}
         </div>
       </div>
 

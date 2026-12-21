@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { HelpCircle, Award, Lightbulb, Download, Share2, CheckCircle2, PlayCircle, RotateCcw } from 'lucide-react';
+import { HelpCircle, Award, Lightbulb, Download, Share2, CheckCircle2, PlayCircle, RotateCcw, Lock } from 'lucide-react';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { BottomBannerAd } from '../components/BottomBannerAd';
 import { AvatarBadge } from '../components/AvatarBadge';
@@ -25,13 +25,11 @@ export const QuizCenter: React.FC<QuizCenterProps> = ({ onBack }) => {
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [showHint, setShowHint] = useState(false);
 
-  // Rewarded ad & interstitial state
   const [rewardedModalOpen, setRewardedModalOpen] = useState(false);
   const [rewardedCountdown, setRewardedCountdown] = useState(3);
   const [interstitialOpen, setInterstitialOpen] = useState(false);
   const [interstitialCountdown, setInterstitialCountdown] = useState(3);
 
-  // Finished celebration state
   const [finished, setFinished] = useState(false);
   const [finalScore, setFinalScore] = useState(0);
   const [awardedPts, setAwardedPts] = useState(0);
@@ -57,37 +55,34 @@ export const QuizCenter: React.FC<QuizCenterProps> = ({ onBack }) => {
     };
   }, [currentUser?.photoAssetKey]);
 
-  const filteredSets = useMemo(
-    () => (catFilter === 'All' ? state.quizSets : state.quizSets.filter((s) => s.category === catFilter)),
-    [state.quizSets, catFilter]
+  const publishedSets = useMemo(
+    () => state.quizSets.filter((s) => (s.status || 'published') === 'published'),
+    [state.quizSets]
   );
 
-  // Rewarded video ad countdown (optional hint)
+  const filteredSets = useMemo(
+    () => (catFilter === 'All' ? publishedSets : publishedSets.filter((s) => s.category === catFilter)),
+    [publishedSets, catFilter]
+  );
+
   useEffect(() => {
     if (!rewardedModalOpen) return;
     setRewardedCountdown(3);
     const id = window.setInterval(() => {
       setRewardedCountdown((c) => {
-        if (c <= 1) {
-          window.clearInterval(id);
-          return 0;
-        }
+        if (c <= 1) { window.clearInterval(id); return 0; }
         return c - 1;
       });
     }, 1000);
     return () => window.clearInterval(id);
   }, [rewardedModalOpen]);
 
-  // Interstitial countdown before revealing fancy appreciation card
   useEffect(() => {
     if (!interstitialOpen) return;
     setInterstitialCountdown(3);
     const id = window.setInterval(() => {
       setInterstitialCountdown((c) => {
-        if (c <= 1) {
-          window.clearInterval(id);
-          return 0;
-        }
+        if (c <= 1) { window.clearInterval(id); return 0; }
         return c - 1;
       });
     }, 1000);
@@ -119,8 +114,20 @@ export const QuizCenter: React.FC<QuizCenterProps> = ({ onBack }) => {
     window.setTimeout(() => setShowConfetti(false), 5000);
   };
 
+  // D-20 STRICT ANTI-CHEAT: Cannot submit unless ALL questions are answered!
   const handleSubmitQuiz = () => {
     if (!activeSet) return;
+    const total = activeSet.questions.length;
+    const unansweredIndices: number[] = [];
+    for (let i = 0; i < total; i++) {
+      if (answers[i] === undefined) unansweredIndices.push(i);
+    }
+    if (unansweredIndices.length > 0) {
+      setQIndex(unansweredIndices[0]);
+      showToast(`Please answer all ${total} questions first (${unansweredIndices.length} remaining).`);
+      return;
+    }
+
     let score = 0;
     activeSet.questions.forEach((q, idx) => {
       if (answers[idx] === q.correctIndex) score += 1;
@@ -137,21 +144,18 @@ export const QuizCenter: React.FC<QuizCenterProps> = ({ onBack }) => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return null;
 
-    // Deep Emerald background
     const grad = ctx.createLinearGradient(0, 0, 1080, 1350);
     grad.addColorStop(0, '#163D2D');
     grad.addColorStop(1, '#0F2C20');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 1080, 1350);
 
-    // Ornate Gold border
     ctx.strokeStyle = '#C89B3C';
     ctx.lineWidth = 14;
     ctx.strokeRect(42, 42, 996, 1266);
     ctx.lineWidth = 4;
     ctx.strokeRect(66, 66, 948, 1218);
 
-    // Brand Header
     ctx.fillStyle = '#F0CF7B';
     ctx.font = 'bold 46px Segoe UI, Arial, sans-serif';
     ctx.textAlign = 'center';
@@ -160,7 +164,6 @@ export const QuizCenter: React.FC<QuizCenterProps> = ({ onBack }) => {
     ctx.font = '600 28px Segoe UI, Arial, sans-serif';
     ctx.fillText('QUIZ APPRECIATION / PRACTICE PARTICIPATION CARD', 540, 218);
 
-    // Avatar circle
     ctx.save();
     ctx.beginPath();
     ctx.arc(540, 390, 118, 0, Math.PI * 2);
@@ -192,20 +195,16 @@ export const QuizCenter: React.FC<QuizCenterProps> = ({ onBack }) => {
       ctx.fillText(currentUser.name.charAt(0).toUpperCase(), 540, 422);
     }
 
-    // Participant Name
     ctx.fillStyle = '#F7FAF8';
     ctx.font = 'bold 58px Segoe UI, Arial, sans-serif';
     ctx.fillText(currentUser.name, 540, 585);
-
     ctx.fillStyle = '#D7E5DC';
     ctx.font = '500 32px Segoe UI, Arial, sans-serif';
-    ctx.fillText('Successfully completed practice set:', 540, 650);
-
+    ctx.fillText('Completed all questions in practice set:', 540, 650);
     ctx.fillStyle = '#F0CF7B';
     ctx.font = 'bold 42px Segoe UI, Arial, sans-serif';
     ctx.fillText(`${activeSet.category} — ${activeSet.questions.length} Questions`, 540, 718);
 
-    // Score Box
     ctx.fillStyle = 'rgba(255,255,255,0.1)';
     ctx.fillRect(240, 770, 600, 180);
     ctx.strokeStyle = '#C89B3C';
@@ -219,11 +218,9 @@ export const QuizCenter: React.FC<QuizCenterProps> = ({ onBack }) => {
     ctx.font = '600 28px Segoe UI, Arial, sans-serif';
     ctx.fillText(`Completed on ${new Date().toLocaleDateString('en-IN')}`, 540, 918);
 
-    // Owner Contact & Safe Practice Note (Zero govt/degree/job guarantee words!)
     ctx.fillStyle = '#D7E5DC';
     ctx.font = '600 26px Segoe UI, Arial, sans-serif';
-    ctx.fillText(`Noormsq App • Contact: ${APP_INFO.ownerName} (${APP_INFO.ownerMobile})`, 540, 1110);
-
+    ctx.fillText(`Noormsq App • Owner: ${APP_INFO.ownerName} (+91 ${APP_INFO.ownerMobile})`, 540, 1110);
     ctx.fillStyle = '#9FC0AF';
     ctx.font = '500 22px Segoe UI, Arial, sans-serif';
     ctx.fillText('Practice Appreciation Only — Not a Government Certificate, Board Degree or Job Guarantee.', 540, 1185);
@@ -251,22 +248,23 @@ export const QuizCenter: React.FC<QuizCenterProps> = ({ onBack }) => {
       if (navigator.share && navigator.canShare?.({ files: [file] })) {
         await navigator.share({
           title: 'Noormsq Quiz Appreciation Card',
-          text: `I completed the ${activeSet?.category} 50-question practice quiz on Noormsq! Score: ${finalScore}/${activeSet?.questions.length}`,
+          text: `I completed all ${activeSet?.questions.length} questions in the ${activeSet?.category} practice quiz on Noormsq! Score: ${finalScore}/${activeSet?.questions.length}`,
           files: [file],
         });
         return;
       }
     } catch {
-      // Fallback to download
+      // Fallback
     }
     await handleDownloadCard();
   };
 
-  // Active Quiz View
   if (activeSet && !finished) {
     const total = activeSet.questions.length;
     const q = activeSet.questions[qIndex];
     const answeredCount = Object.keys(answers).length;
+    const remainingCount = total - answeredCount;
+    const allAnswered = remainingCount === 0;
     const chosen = answers[qIndex];
     const pct = Math.round((answeredCount / total) * 100);
 
@@ -274,7 +272,7 @@ export const QuizCenter: React.FC<QuizCenterProps> = ({ onBack }) => {
       <div className="app-shell">
         <ScreenHeader
           title={`${activeSet.category} Practice Quiz`}
-          subtitle={`Question ${qIndex + 1} of ${total} • ${answeredCount} answered`}
+          subtitle={`Q${qIndex + 1} of ${total} • ${answeredCount}/${total} answered`}
           theme={state.theme}
           onBack={() => setActiveSet(null)}
           onToggleTheme={toggleTheme}
@@ -289,24 +287,22 @@ export const QuizCenter: React.FC<QuizCenterProps> = ({ onBack }) => {
             <div className="progress-track" style={{ background: 'rgba(255,255,255,0.16)', borderColor: 'rgba(200,155,60,0.4)' }}>
               <div className="progress-fill" style={{ width: `${pct}%` }} />
             </div>
+            <div style={{ fontSize: '0.7rem', color: '#D7E5DC' }}>
+              Anti-Cheat Check: Answer all {total} questions to unlock completion &amp; appreciation card.
+            </div>
           </div>
 
           <div className="card stack" style={{ gap: 12 }}>
             <div className="row-between">
               <span className="badge">Q{qIndex + 1} / {total}</span>
               {q.hint && (
-                <button
-                  className="btn btn-gold btn-sm"
-                  onClick={() => setRewardedModalOpen(true)}
-                >
+                <button className="btn btn-gold btn-sm" onClick={() => setRewardedModalOpen(true)}>
                   <Lightbulb size={14} /> Hint (Optional Ad)
                 </button>
               )}
             </div>
 
-            <div style={{ fontSize: '1.02rem', fontWeight: 700, lineHeight: 1.45 }}>
-              {q.question}
-            </div>
+            <div style={{ fontSize: '1.02rem', fontWeight: 700, lineHeight: 1.45 }}>{q.question}</div>
 
             {showHint && q.hint && (
               <div className="card" style={{ padding: 10, background: 'var(--gold-soft)', borderColor: 'var(--gold)', fontSize: '0.82rem' }}>
@@ -378,22 +374,26 @@ export const QuizCenter: React.FC<QuizCenterProps> = ({ onBack }) => {
                 Next Question
               </button>
             ) : (
-              <button className="btn btn-gold btn-sm" onClick={handleSubmitQuiz}>
-                <CheckCircle2 size={15} /> Finish &amp; Get Card
+              <button
+                className={`btn btn-sm ${allAnswered ? 'btn-gold' : 'btn-outline'}`}
+                onClick={handleSubmitQuiz}
+              >
+                {allAnswered ? <CheckCircle2 size={15} /> : <Lock size={14} />}
+                <span>{allAnswered ? 'Finish & Get Card' : `${remainingCount} Qs Remaining`}</span>
               </button>
             )}
           </div>
 
-          {/* Early submit convenience if user wants to finish after answering */}
-          {qIndex < total - 1 && answeredCount === total && (
+          {allAnswered && qIndex < total - 1 && (
             <button className="btn btn-gold btn-block" onClick={handleSubmitQuiz}>
               <CheckCircle2 size={17} /> All {total} Answered — Finish &amp; View Appreciation Card
             </button>
           )}
 
-          {/* Compact paginated question jump strip (lazy-friendly) */}
           <div className="card stack" style={{ gap: 6 }}>
-            <div className="muted" style={{ fontSize: '0.72rem', fontWeight: 700 }}>Quick Jump (1–{total})</div>
+            <div className="muted" style={{ fontSize: '0.72rem', fontWeight: 700 }}>
+              Quick Jump (1–{total}) • Green = Answered
+            </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
               {activeSet.questions.map((_, i) => (
                 <button
@@ -419,25 +419,21 @@ export const QuizCenter: React.FC<QuizCenterProps> = ({ onBack }) => {
           </div>
         </div>
 
-        {/* Optional Rewarded Video Ad Modal */}
         {rewardedModalOpen && (
           <div className="modal-backdrop" onClick={() => setRewardedModalOpen(false)}>
             <div className="modal-sheet" onClick={(e) => e.stopPropagation()} style={{ textAlign: 'center' }}>
+              <button type="button" className="btn btn-outline btn-sm" style={{ alignSelf: 'flex-end' }} aria-label="Close" onClick={() => setRewardedModalOpen(false)}>Close</button>
               <PlayCircle size={40} color="#C89B3C" style={{ margin: '0 auto' }} />
               <h3 style={{ margin: 0 }}>Optional Rewarded Ad for Hint</h3>
-              <p className="muted" style={{ margin: 0, fontSize: '0.8rem' }}>
+              <p className="muted" style={{ margin: 0, fontSize: '0.8rem', wordBreak: 'break-all' }}>
                 {state.settings.ads.rewardedUnitId
                   ? `AdMob Rewarded Unit: ${state.settings.ads.rewardedUnitId}`
-                  : 'Rewarded Video Slot (Owner configures live AdMob Rewarded ID in Admin CMS)'}
+                  : 'Rewarded Video Slot (Configured in Admin CMS)'}
               </p>
               <button
                 className="btn btn-gold btn-block"
                 disabled={rewardedCountdown > 0}
-                onClick={() => {
-                  setRewardedModalOpen(false);
-                  setShowHint(true);
-                  showToast('Hint unlocked!');
-                }}
+                onClick={() => { setRewardedModalOpen(false); setShowHint(true); showToast('Hint unlocked!'); }}
               >
                 {rewardedCountdown > 0 ? `Unlock Hint in ${rewardedCountdown}s…` : 'Reveal Hint Now'}
               </button>
@@ -445,16 +441,15 @@ export const QuizCenter: React.FC<QuizCenterProps> = ({ onBack }) => {
           </div>
         )}
 
-        {/* Interstitial Ad Modal before Celebration Card */}
         {interstitialOpen && (
           <div className="modal-backdrop">
             <div className="modal-sheet" style={{ textAlign: 'center' }}>
               <span className="badge badge-gold" style={{ margin: '0 auto' }}>Interstitial Ad</span>
               <h3 style={{ margin: 0 }}>Preparing Your Appreciation Card…</h3>
-              <p className="muted" style={{ margin: 0, fontSize: '0.8rem' }}>
+              <p className="muted" style={{ margin: 0, fontSize: '0.8rem', wordBreak: 'break-all' }}>
                 {state.settings.ads.interstitialUnitId
                   ? `AdMob Interstitial Unit: ${state.settings.ads.interstitialUnitId}`
-                  : 'Clean non-intrusive Interstitial Ad slot (Owner controls live ID in Admin CMS)'}
+                  : 'Interstitial Ad Slot (Configured in Admin CMS)'}
               </p>
               <button
                 className="btn btn-primary btn-block"
@@ -472,7 +467,6 @@ export const QuizCenter: React.FC<QuizCenterProps> = ({ onBack }) => {
     );
   }
 
-  // Celebration & Fancy Appreciation Card Screen
   if (activeSet && finished) {
     return (
       <div className="app-shell">
@@ -503,62 +497,35 @@ export const QuizCenter: React.FC<QuizCenterProps> = ({ onBack }) => {
         )}
 
         <div className="screen-body">
-          {/* Fancy Participation Card Preview */}
           <div
             className="card card-emerald stack"
-            style={{
-              alignItems: 'center',
-              textAlign: 'center',
-              padding: '22px 16px',
-              borderWidth: 3,
-              borderColor: '#C89B3C',
-              gap: 10,
-            }}
+            style={{ alignItems: 'center', textAlign: 'center', padding: '22px 16px', borderWidth: 3, borderColor: '#C89B3C', gap: 10 }}
           >
             <span className="badge badge-gold">NOORMSQ APPRECIATION CARD</span>
-            <AvatarBadge
-              avatarId={currentUser?.avatarId || 'emerald'}
-              photoAssetKey={currentUser?.photoAssetKey}
-              size={84}
-            />
-            <h2 style={{ margin: 0, fontSize: '1.35rem', color: '#F7FAF8' }}>
-              {currentUser?.name || 'Participant'}
-            </h2>
+            <AvatarBadge avatarId={currentUser?.avatarId || 'emerald'} photoAssetKey={currentUser?.photoAssetKey} size={84} />
+            <h2 style={{ margin: 0, fontSize: '1.35rem', color: '#F7FAF8' }}>{currentUser?.name || 'Learner'}</h2>
             <div style={{ fontSize: '0.84rem', color: '#E3C372', fontWeight: 600 }}>
-              Completed {activeSet.category} Practice Set ({activeSet.questions.length} Questions)
+              Completed all {activeSet.questions.length} Qs — {activeSet.category}
             </div>
-            <div
-              style={{
-                background: 'rgba(255,255,255,0.12)',
-                border: '1.5px solid #C89B3C',
-                borderRadius: 14,
-                padding: '12px 24px',
-              }}
-            >
-              <div style={{ fontSize: '2rem', fontWeight: 800, color: '#F7FAF8' }}>
-                {finalScore} / {activeSet.questions.length}
-              </div>
+            <div style={{ background: 'rgba(255,255,255,0.12)', border: '1.5px solid #C89B3C', borderRadius: 14, padding: '12px 24px' }}>
+              <div style={{ fontSize: '2rem', fontWeight: 800, color: '#F7FAF8' }}>{finalScore} / {activeSet.questions.length}</div>
               <div style={{ fontSize: '0.76rem', color: '#E3C372' }}>
-                {awardedPts > 0 ? `+${awardedPts} points added to wallet!` : 'Practice attempt recorded'}
+                {awardedPts > 0 ? `+${awardedPts} learning progress recorded` : 'Practice attempt recorded'}
               </div>
             </div>
-            <div style={{ fontSize: '0.72rem', color: '#D7E5DC', marginTop: 4 }}>
-              Noormsq • Contact: {APP_INFO.ownerName} ({APP_INFO.ownerMobile})
+            <div style={{ fontSize: '0.72rem', color: '#D7E5DC' }}>
+              Noormsq • Owner: {APP_INFO.ownerName} (+91 {APP_INFO.ownerMobile})
             </div>
             <div style={{ fontSize: '0.67rem', color: '#B4CFC0', maxWidth: 310 }}>
-              Practice appreciation card only — not a government certificate, board degree, or job guarantee.
+              Practice appreciation card only — not a government certificate, board degree, or job guarantee. No cash reward.
             </div>
           </div>
 
           <canvas ref={canvasRef} style={{ display: 'none' }} />
 
           <div className="grid-2">
-            <button className="btn btn-gold" onClick={handleDownloadCard}>
-              <Download size={16} /> Save Card PNG
-            </button>
-            <button className="btn btn-primary" onClick={handleShareCard}>
-              <Share2 size={16} /> Share Card
-            </button>
+            <button className="btn btn-gold" onClick={handleDownloadCard}><Download size={16} /> Save Card PNG</button>
+            <button className="btn btn-primary" onClick={handleShareCard}><Share2 size={16} /> Share Card</button>
           </div>
           <button className="btn btn-outline btn-block" onClick={() => startSet(activeSet)}>
             <RotateCcw size={16} /> Practice Again
@@ -570,7 +537,6 @@ export const QuizCenter: React.FC<QuizCenterProps> = ({ onBack }) => {
     );
   }
 
-  // Quiz Category Hub
   return (
     <div className="app-shell">
       <ScreenHeader
@@ -583,19 +549,15 @@ export const QuizCenter: React.FC<QuizCenterProps> = ({ onBack }) => {
 
       <div className="screen-body">
         <div className="card card-gold row" style={{ gap: 10 }}>
-          <Award size={26} color="#C89B3C" />
+          <Award size={26} color="#C89B3C" style={{ flexShrink: 0 }} />
           <div style={{ fontSize: '0.82rem' }}>
-            Complete any <strong>50-question set</strong> to trigger the flower celebration, chime, and unlock your shareable <strong>Noormsq Appreciation Card</strong> with your photo &amp; name!
+            Answer <strong>all 50 questions</strong> to unlock the flower celebration, chime &amp; your shareable <strong>Noormsq Appreciation Card</strong>. (Strict completion check enabled — no skipping!)
           </div>
         </div>
 
         <div className="tabs">
           {QUIZ_CATS.map((c) => (
-            <button
-              key={c}
-              className={`tab-btn ${catFilter === c ? 'active' : ''}`}
-              onClick={() => setCatFilter(c)}
-            >
+            <button key={c} className={`tab-btn ${catFilter === c ? 'active' : ''}`} onClick={() => setCatFilter(c)}>
               {c}
             </button>
           ))}
@@ -610,12 +572,10 @@ export const QuizCenter: React.FC<QuizCenterProps> = ({ onBack }) => {
               style={{ textAlign: 'left', cursor: 'pointer', color: 'var(--text)', width: '100%', gap: 8 }}
               onClick={() => startSet(set)}
             >
-              <div className="row-between" style={{ width: '100%' }}>
-                <div className="row">
-                  <div className="nav-card-icon">
-                    <HelpCircle size={20} />
-                  </div>
-                  <strong style={{ fontSize: '0.96rem' }}>{set.title}</strong>
+              <div className="row-between" style={{ width: '100%', flexWrap: 'wrap', gap: 6 }}>
+                <div className="row" style={{ minWidth: 0 }}>
+                  <div className="nav-card-icon"><HelpCircle size={20} /></div>
+                  <strong style={{ fontSize: '0.94rem' }}>{set.title}</strong>
                 </div>
                 <span className="badge badge-gold">{set.questions.length} Qs</span>
               </div>
@@ -623,7 +583,7 @@ export const QuizCenter: React.FC<QuizCenterProps> = ({ onBack }) => {
               <div className="row-between" style={{ width: '100%' }}>
                 <span className="badge">{set.category}</span>
                 <span style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--forest)' }}>
-                  Start Test (+{state.settings.pointRules.quizComplete50} pts) →
+                  Start Practice →
                 </span>
               </div>
             </button>

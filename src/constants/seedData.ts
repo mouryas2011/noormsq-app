@@ -1,5 +1,5 @@
-import { AppState, BookItem, MediaItem, PrayerItem, UserProfile } from '../types';
-import { APP_INFO, getTodayKey, shiftDateKey } from './theme';
+import { AppState, BookItem, MediaItem, PrayerItem } from '../types';
+import { APP_INFO } from './theme';
 import { SEED_QUIZ_SETS } from './quizData';
 import { SEED_SPONSORED_SLOTS, SEED_USEFUL_LINKS } from './portalsAndAds';
 
@@ -414,11 +414,11 @@ export const SEED_BOOKS: BookItem[] = [
     samplePages: [
       {
         pageNumber: 1,
-        title: 'Surah Al-Fatihah (1:1–7)',
-        arabic: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ۝ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ۝ الرَّحْمَٰنِ الرَّحِيمِ ۝ مَالِكِ يَوْمِ الدِّينِ ۝ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ۝ اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ',
-        urdu: 'شروع اللہ کے نام سے جو بڑا مہربان نہایت رحم والا ہے۔ سب تعریفیں اللہ ہی کے لیے ہیں جو تمام جہانوں کا پالنے والا ہے۔ ہم تیری ہی عبادت کرتے ہیں اور تجھ ہی سے مدد مانگتے ہیں۔ ہمیں سیدھا راستہ دکھا۔',
-        hindi: 'अल्लाह के नाम से शुरू जो बड़ा मेहरबान निहायत रहम वाला है। सब तारीफ़ें अल्लाह के लिए हैं जो सारे जहानों का रब है। हम तेरी ही इबादत करते हैं और तुझी से मदद माँगते हैं। हमें सीधा रास्ता दिखा।',
-        english: 'In the name of Allah, the Entirely Merciful, the Especially Merciful. All praise is due to Allah, Lord of the worlds. It is You we worship and You we ask for help. Guide us to the straight path.',
+        title: 'Surah Al-Fatihah — Complete 7 Ayaat (1:1–7)',
+        arabic: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ۝١ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ۝٢ الرَّحْمَٰنِ الرَّحِيمِ ۝٣ مَالِكِ يَوْمِ الدِّينِ ۝٤ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ۝٥ اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ۝٦ صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ ۝٧',
+        urdu: 'شروع اللہ کے نام سے جو بڑا مہربان نہایت رحم والا ہے۔ (۱) سب تعریفیں اللہ ہی کے لیے ہیں جو تمام جہانوں کا پالنے والا ہے۔ (۲) بڑا مہربان نہایت رحم والا ہے۔ (۳) جزا کے دن کا مالک ہے۔ (۴) ہم تیری ہی عبادت کرتے ہیں اور تجھ ہی سے مدد مانگتے ہیں۔ (۵) ہمیں سیدھا راستہ دکھا۔ (۶) ان لوگوں کا راستہ جن پر تو نے انعام کیا، نہ کہ جن پر غضب ہوا اور نہ گمراہوں کا۔ (۷)',
+        hindi: 'अल्लाह के नाम से शुरू जो बड़ा मेहरबान निहायत रहम वाला है। (1) सब तारीफ़ें अल्लाह के लिए हैं जो सारे जहानों का रब है। (2) बड़ा मेहरबान निहायत रहम वाला है। (3) बदला (जज़ा) के दिन का मालिक है। (4) हम तेरी ही इबादत करते हैं और तुझी से मदद माँगते हैं। (5) हमें सीधा रास्ता दिखा। (6) उन लोगों का रास्ता जिन पर तूने इनाम किया, न उनका जिन पर ग़ज़ब हुआ और न गुमराहों का। (7)',
+        english: '(1) In the name of Allah, the Entirely Merciful, the Especially Merciful. (2) All praise is due to Allah, Lord of the worlds. (3) The Entirely Merciful, the Especially Merciful. (4) Sovereign of the Day of Recompense. (5) It is You we worship and You we ask for help. (6) Guide us to the straight path. (7) The path of those upon whom You have bestowed favor, not of those who have evoked anger or of those who are astray.',
       },
       {
         pageNumber: 2,
@@ -459,9 +459,10 @@ export const SEED_BOOKS: BookItem[] = [
       {
         pageNumber: 2,
         title: 'Hadees 2 — The Best of People',
+        arabic: 'إِنَّ خِيَارَكُمْ أَحْسَنُكُمْ أَخْلَاقًا',
         urdu: 'تم میں سے سب سے بہتر وہ ہے جس کے اخلاق سب سے اچھے ہوں۔',
         hindi: 'तुममें सबसे बेहतर वह है जिसके अख़लाक़ सबसे अच्छे हों।',
-        english: 'The best among you are those who have the best manners and character. (Sahih Bukhari)',
+        english: 'Indeed, the best among you are those who have the best manners and character. (Sahih Bukhari)',
       },
     ],
   },
@@ -649,99 +650,34 @@ export const SEED_MEDIA: MediaItem[] = [
   },
 ];
 
-export const DEMO_USER: UserProfile = {
-  id: 'user-demo-reviewer',
-  loginId: 'demo@noormsq.app',
-  password: 'Noormsq@123',
-  mobile: '9876543210',
-  name: 'Amaan Siddiqui',
-  age: 26,
-  gender: 'Male',
-  avatarId: 'emerald',
-  points: 1250,
-  totalPointsEarned: 1250,
-  createdAt: '2026-12-01T08:00:00.000Z',
-  isDemo: true,
-};
-
 export function createInitialState(): AppState {
-  const today = getTodayKey();
-  const yesterday = shiftDateKey(today, -1);
-
   return {
-    version: '2.0.0',
+    version: '3.0.0',
     theme: 'day',
     onboardingDone: false,
     currentUserId: null,
-    users: [DEMO_USER],
+    users: [],
     prayers: SEED_PRAYERS,
-    books: SEED_BOOKS,
-    media: SEED_MEDIA,
-    quizSets: SEED_QUIZ_SETS,
+    books: SEED_BOOKS.map((b) => ({ ...b, status: 'published', sourceVerified: true })),
+    media: SEED_MEDIA.map((m) => ({ ...m, status: 'published', sourceVerified: true })),
+    quizSets: SEED_QUIZ_SETS.map((q) => ({ ...q, status: 'published' })),
     quizAttempts: [],
     sponsoredSlots: SEED_SPONSORED_SLOTS,
     usefulLinks: SEED_USEFUL_LINKS,
-    engagementByUser: {
-      [DEMO_USER.id]: {
-        [yesterday]: {
-          dateKey: yesterday,
-          namazCount: 2,
-          readingCount: 1,
-          mediaCount: 1,
-          pointsEarned: 155,
-          prayerTicks: {
-            fajr: true,
-            zuhr: true,
-          },
-          completedReads: ['book-quran-1:1'],
-          completedMedia: ['media-b-1'],
-          completedQuizzes: [],
-        },
-        [today]: {
-          dateKey: today,
-          namazCount: 0,
-          readingCount: 0,
-          mediaCount: 0,
-          pointsEarned: 0,
-          prayerTicks: {},
-          completedReads: [],
-          completedMedia: [],
-          completedQuizzes: [],
-        },
-      },
-    },
-    activityLogs: [
-      {
-        id: 'log-seed-1',
-        userId: DEMO_USER.id,
-        dedupeKey: `namaz:${DEMO_USER.id}:fajr:${yesterday}`,
-        type: 'namaz',
-        title: 'Fajr Marked',
-        detail: 'Farz & Wajib daily tracker',
-        pointsDelta: 50,
-        dateKey: yesterday,
-        timestamp: new Date(Date.now() - 90000000).toISOString(),
-      },
-      {
-        id: 'log-seed-2',
-        userId: DEMO_USER.id,
-        dedupeKey: `reading:${DEMO_USER.id}:book-quran-1:1:${yesterday}`,
-        type: 'reading',
-        title: 'Read Surah Al-Fatihah (Page 1)',
-        detail: 'Quran Shareef — Duration verified',
-        pointsDelta: 25,
-        dateKey: yesterday,
-        timestamp: new Date(Date.now() - 86400000).toISOString(),
-      },
-    ],
-    claims: [],
+    engagementByUser: {},
+    activityLogs: [],
+    takedownLogs: [],
     deletionRequests: [],
     settings: {
       adminPassword: 'NoormsqAdmin@2026',
-      demoLoginEnabled: true,
-      demoOtpCode: '123456',
       notificationsEnabled: false,
       maxCacheMb: 100,
+      disclaimer: {
+        enabled: true,
+        text: APP_INFO.complianceDisclaimer,
+        nonAffiliationText: APP_INFO.nonAffiliationNote,
+        linkNoticeHindi: APP_INFO.linkNoticeHindi,
+      },
       ticker: {
         enabled: true,
         text: APP_INFO.defaultTickerText,
@@ -760,34 +696,31 @@ export function createInitialState(): AppState {
         bannerUnitIdQuiz: '',
         bannerUnitIdLinks: '',
         bannerUnitIdAds: '',
-        bannerUnitIdWallet: '',
+        bannerUnitIdProgress: '',
         bannerUnitIdProfile: '',
         bannerUnitIdSupport: '',
         bannerUnitIdSplashAuth: '',
       },
       support: {
-        linkLabel: 'Open Voluntary Support Link',
+        linkLabel: 'Contact Owner (Email)',
         supportUrl: '',
         qrImageUrl: '',
-        contactNote: 'Owner can upload the real QR image or configure a support URL inside the Admin CMS.',
+        contactNote: `Official owner contact: ${APP_INFO.ownerName} • ${APP_INFO.ownerEmail} • +91 ${APP_INFO.ownerMobile}`,
       },
       pointRules: {
-        namazFarzWajib: 50,
-        namazKhasWaqt: 40,
-        namazNafil: 35,
-        readingPerRukuOrHadees: 25,
-        audioBayanListen: 30,
-        videoWatch: 35,
-        quizComplete50: 150,
+        namazFarzWajib: 10,
+        namazKhasWaqt: 8,
+        namazNafil: 5,
+        readingPerRukuOrHadees: 10,
+        audioBayanListen: 10,
+        videoWatch: 10,
+        quizComplete50: 50,
         readingMinSeconds: 15,
         mediaMinSeconds: 15,
         dailyNamazCap: 15,
         dailyReadingCap: 12,
         dailyMediaCap: 10,
-        dailyTotalPointsCap: 1000,
-        payoutThreshold: 20000,
-        milestoneMarker: 5000,
-        payoutAmountInr: 5,
+        dailyTotalPointsCap: 500,
       },
     },
   };

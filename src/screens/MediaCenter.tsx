@@ -43,10 +43,11 @@ export const MediaCenter: React.FC<MediaCenterProps> = ({ onBack }) => {
   const minSec = state.settings.pointRules.mediaMinSeconds;
   const todayEng = getEngagement(getTodayKey());
 
-  // Deduplicate media strictly by id (D-02 fix)
+  // Deduplicate & show only published streams (D-02 fix)
   const uniqueMedia = useMemo(() => {
     const seen = new Set<string>();
     return state.media.filter((m) => {
+      if ((m.status || 'published') !== 'published') return false;
       if (seen.has(m.id)) return false;
       seen.add(m.id);
       return true;

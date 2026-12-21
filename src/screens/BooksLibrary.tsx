@@ -22,7 +22,7 @@ interface BooksLibraryProps {
 }
 
 export const BooksLibrary: React.FC<BooksLibraryProps> = ({ onBack }) => {
-  const { state, toggleTheme, getEngagement, completeBookRead } = useApp();
+  const { state, toggleTheme, getEngagement, completeBookRead, openExternalLink } = useApp();
   const [shelf, setShelf] = useState<'All' | BookShelf>('All');
   const [activeBook, setActiveBook] = useState<BookItem | null>(null);
   const [pageIdx, setPageIdx] = useState(0);
@@ -35,9 +35,14 @@ export const BooksLibrary: React.FC<BooksLibraryProps> = ({ onBack }) => {
   const minSec = state.settings.pointRules.readingMinSeconds;
   const todayEng = getEngagement(getTodayKey());
 
+  const publishedBooks = useMemo(
+    () => state.books.filter((b) => (b.status || 'published') === 'published'),
+    [state.books]
+  );
+
   const filteredBooks = useMemo(
-    () => (shelf === 'All' ? state.books : state.books.filter((b) => b.shelf === shelf)),
-    [state.books, shelf]
+    () => (shelf === 'All' ? publishedBooks : publishedBooks.filter((b) => b.shelf === shelf)),
+    [publishedBooks, shelf]
   );
 
   // Uniform anti-abuse timer across ALL books (D-06 fix)
@@ -164,9 +169,13 @@ export const BooksLibrary: React.FC<BooksLibraryProps> = ({ onBack }) => {
                 src={resolvedPdfUrl}
                 style={{ width: '100%', height: 420, border: '1px solid var(--border)', borderRadius: 10 }}
               />
-              <a href={resolvedPdfUrl} target="_blank" rel="noreferrer" className="btn btn-outline btn-sm">
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={() => openExternalLink({ url: resolvedPdfUrl, label: activeBook.title, kind: 'external' })}
+              >
                 <ExternalLink size={14} /> Open Full PDF in Viewer
-              </a>
+              </button>
             </div>
           ) : (
             <div className="card stack" style={{ overflowX: 'auto' }}>

@@ -9,6 +9,7 @@ import {
   HelpCircle,
   Globe,
   Megaphone,
+  ShieldCheck,
 } from 'lucide-react';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { BottomBannerAd } from '../components/BottomBannerAd';
@@ -26,13 +27,12 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({ onNavigate }) => {
   const today = getTodayKey();
   const todayEng = getEngagement(today);
   const completedCount = Object.values(todayEng.prayerTicks).filter(Boolean).length;
-  const rules = state.settings.pointRules;
-  const threshold = rules.payoutThreshold;
-  const milestone = rules.milestoneMarker;
-  const points = currentUser?.points || 0;
-  const pct = Math.min(100, Math.round((points / threshold) * 100));
-  const milestonePct = Math.min(95, Math.max(5, Math.round((milestone / threshold) * 100)));
-  const activeAdSlots = state.sponsoredSlots.filter((s) => s.active).length;
+
+  const publishedBooks = state.books.filter((b) => (b.status || 'published') === 'published').length;
+  const publishedMedia = state.media.filter((m) => (m.status || 'published') === 'published').length;
+  const publishedQuizzes = state.quizSets.filter((q) => (q.status || 'published') === 'published').length;
+  const enabledPortals = state.usefulLinks.filter((l) => l.enabled !== false).length;
+  const activeAdSlots = state.sponsoredSlots.filter((s) => s.active && s.status !== 'hidden').length;
 
   const cards: {
     id: ScreenId;
@@ -44,64 +44,64 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({ onNavigate }) => {
     {
       id: 'quiz',
       title: '50-Question Quizzes',
-      desc: 'ITI, School, PSC, GK & Mock Tests with fancy appreciation card',
-      badge: `${state.quizSets.length} sets`,
+      desc: 'ITI, School, PSC, GK & Mock Tests with appreciation card',
+      badge: `${publishedQuizzes} sets`,
       icon: <HelpCircle size={22} />,
     },
     {
       id: 'links',
-      title: 'Useful Portal Links',
-      desc: 'Direct URLs: e-Shram, PAN, Aadhaar, Ration Card, Samagra ID',
-      badge: `${state.usefulLinks.length} portals`,
+      title: 'All-India Portals',
+      desc: 'Official external URLs with pre-open safety notice popup',
+      badge: `${enabledPortals} portals`,
       icon: <Globe size={22} />,
     },
     {
       id: 'ads',
-      title: 'Business Ad Slots',
-      desc: '5 sponsored pages: School, Shop, Hostel, Tiffin & Social promo',
+      title: '5-Slot Business Ads',
+      desc: 'Sponsored cards: School, Shop, Hostel, Tiffin & Social',
       badge: `${activeAdSlots} / 5 active`,
       icon: <Megaphone size={22} />,
     },
     {
       id: 'books',
       title: 'Books & PDF Library',
-      desc: 'On-demand PDF & JPEG reader with zoom, scroll & low-RAM mode',
-      badge: `${state.books.length} books`,
+      desc: 'Page-by-page PDF & JPEG reader with low-RAM loading',
+      badge: `${publishedBooks} books`,
       icon: <BookOpen size={22} />,
     },
     {
       id: 'media',
       title: 'Audio & Video Center',
-      desc: 'Chunk-streamed Videos, Bayanaat & Tafseer with seek & timer',
-      badge: `${state.media.length} items`,
+      desc: 'Chunk-streamed Audio/Video with play, pause & seek',
+      badge: `${publishedMedia} items`,
       icon: <PlayCircle size={22} />,
     },
     {
       id: 'namaz',
       title: 'Daily Tracker',
-      desc: '15-item checklist, auto-reset, date log & UR/EN/HI meanings',
+      desc: 'Complete Muakkadah details, date log & UR/EN/HI meanings',
       badge: `${completedCount}/${state.prayers.length}`,
       icon: <CheckSquare size={22} />,
     },
     {
-      id: 'wallet',
-      title: `Points & ₹${rules.payoutAmountInr} Wallet`,
-      desc: `${threshold.toLocaleString()} points = ₹${rules.payoutAmountInr} reward tracker & claim`,
-      badge: `${points.toLocaleString()} pts`,
+      id: 'progress',
+      title: 'Learning Progress',
+      desc: 'Non-monetary reading, quiz & daily habit tracker',
+      badge: `${(currentUser?.points || 0).toLocaleString()} pts`,
       icon: <Award size={22} />,
     },
     {
       id: 'profile',
       title: 'Profile, History & Cache',
-      desc: 'Edit photo/name, activity logs, quiz history & Clear Cache',
+      desc: 'Edit photo/name, activity log, Clear Cache & deletion',
       badge: 'Settings',
       icon: <UserCircle size={22} />,
     },
     {
       id: 'support',
-      title: 'Support, QR & Rules',
-      desc: 'Owner QR, compliance disclaimer, public overview & safety rules',
-      badge: '100% Free',
+      title: 'Contact & Disclaimer',
+      desc: 'Official owner contact, non-affiliation note & privacy',
+      badge: 'Safe Mode',
       icon: <HeartHandshake size={22} />,
     },
   ];
@@ -110,7 +110,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({ onNavigate }) => {
     <div className="app-shell">
       <ScreenHeader
         title="Noormsq"
-        subtitle="Quizzes • Library • Portals • Utility"
+        subtitle="Safe Learning • Media • All-India Portals"
         theme={state.theme}
         onToggleTheme={toggleTheme}
         onOpenAdmin={() => onNavigate('admin')}
@@ -118,15 +118,14 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({ onNavigate }) => {
       />
 
       <div className="screen-body">
-        {/* Hero Progress Card */}
         <div className="card card-emerald stack" style={{ gap: 10 }}>
           <div className="row-between">
             <div>
               <div style={{ fontSize: '0.75rem', color: '#E3C372', fontWeight: 600 }}>
-                Multi-Utility Learning &amp; Daily Hub
+                Safe Learning, Media &amp; External Portal Mode
               </div>
               <div style={{ fontSize: '1.14rem', fontWeight: 700 }}>
-                Welcome, {currentUser?.name || 'Guest'}
+                Welcome, {currentUser?.name || 'Learner'}
               </div>
             </div>
             <span className="badge badge-gold">100% Free</span>
@@ -135,40 +134,24 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({ onNavigate }) => {
           <div className="row" style={{ gap: 8 }}>
             <div className="pill-stat">
               <div style={{ fontSize: '0.67rem', color: '#D7E5DC' }}>Quiz Sets</div>
-              <div style={{ fontSize: '1.08rem', fontWeight: 700 }}>{state.quizSets.length} × 50</div>
+              <div style={{ fontSize: '1.08rem', fontWeight: 700 }}>{publishedQuizzes} × 50</div>
             </div>
             <div className="pill-stat">
-              <div style={{ fontSize: '0.67rem', color: '#D7E5DC' }}>Live Points</div>
+              <div style={{ fontSize: '0.67rem', color: '#D7E5DC' }}>Books / Media</div>
+              <div style={{ fontSize: '1.08rem', fontWeight: 700 }}>{publishedBooks} / {publishedMedia}</div>
+            </div>
+            <div className="pill-stat">
+              <div style={{ fontSize: '0.67rem', color: '#D7E5DC' }}>Progress</div>
               <div style={{ fontSize: '1.08rem', fontWeight: 700, color: '#F0CF7B' }}>
-                {points.toLocaleString()}
+                {(currentUser?.points || 0).toLocaleString()}
               </div>
             </div>
-            <div className="pill-stat">
-              <div style={{ fontSize: '0.67rem', color: '#D7E5DC' }}>₹{rules.payoutAmountInr} Goal</div>
-              <div style={{ fontSize: '1.08rem', fontWeight: 700 }}>{pct}%</div>
-            </div>
-          </div>
-
-          <div className="progress-track" style={{ background: 'rgba(255,255,255,0.16)', borderColor: 'rgba(200,155,60,0.4)' }}>
-            <div className="progress-fill" style={{ width: `${pct}%` }} />
-            <div className="milestone-pin" style={{ left: `${milestonePct}%` }} title={`${milestone.toLocaleString()} pts milestone`} />
-          </div>
-          <div className="row-between" style={{ fontSize: '0.7rem', color: '#D7E5DC' }}>
-            <span>0</span>
-            <span style={{ color: '#F0CF7B', fontWeight: 600 }}>{milestone.toLocaleString()} milestone</span>
-            <span>{threshold.toLocaleString()} pts = ₹{rules.payoutAmountInr}</span>
           </div>
         </div>
 
-        {/* Clean 2-Column Utility Grid */}
         <div className="home-grid">
           {cards.map((card) => (
-            <button
-              key={card.id}
-              className="nav-card"
-              onClick={() => onNavigate(card.id)}
-              type="button"
-            >
+            <button key={card.id} className="nav-card" onClick={() => onNavigate(card.id)} type="button">
               <div className="row-between" style={{ width: '100%', flexWrap: 'wrap', gap: 4 }}>
                 <div className="nav-card-icon">{card.icon}</div>
                 <span className="badge">{card.badge}</span>
@@ -178,6 +161,15 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({ onNavigate }) => {
             </button>
           ))}
         </div>
+
+        {state.settings.disclaimer.enabled && (
+          <div className="card row" style={{ gap: 8, padding: 11 }}>
+            <ShieldCheck size={17} color="#2B664C" style={{ flexShrink: 0 }} />
+            <div className="muted" style={{ fontSize: '0.72rem', lineHeight: 1.4 }}>
+              {state.settings.disclaimer.nonAffiliationText}
+            </div>
+          </div>
+        )}
       </div>
 
       <BottomBannerAd ads={state.settings.ads} unitKey="bannerUnitIdHome" />

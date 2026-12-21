@@ -117,9 +117,9 @@ async function generate() {
       headerBar: 'Noormsq  |  Home Dashboard',
       cards: [
         { title: '50-Question Quizzes', desc: 'ITI, School, PSC, GK &amp; Mock Tests + Card', tag: '250 Real Questions' },
-        { title: 'Useful Portal Links', desc: 'e-Shram, PAN, Aadhaar, Ration &amp; Samagra ID', tag: 'Direct Official URLs' },
-        { title: '5-Slot Business Ads', desc: 'School, Shop, Hostel, Tiffin &amp; Social Promo', tag: 'TV Ticker + Slots' },
-        { title: 'Points &amp; ₹5 Wallet', desc: '20,000 points = ₹5 milestone reward tracker', tag: '100% Free App' },
+        { title: 'All-India Portal Links', desc: 'Official external URLs + pre-open safety popup', tag: 'Non-Affiliated' },
+        { title: '5-Slot Business Ads', desc: 'School, Shop, Hostel, Tiffin &amp; Social Promo', tag: 'Sponsored / Ad' },
+        { title: 'Learning Progress', desc: 'Non-monetary study tracker — zero cash schemes', tag: '100% Free App' },
       ],
       footer: 'Noormsq  •  Zero-Hang &amp; Auto-Cache Clear',
     },
@@ -157,7 +157,7 @@ async function generate() {
       cards: [
         { title: 'Official Portal Shortcuts', desc: 'Opens official sites externally — zero OTP', tag: 'No IDs Collected' },
         { title: '5-Slot Business Pages', desc: 'Poster, PDF brochure, video &amp; WhatsApp', tag: 'Sponsored / Ad' },
-        { title: '20,000 Points = ₹5 Wallet', desc: 'Uniform timer &amp; duplicate-proof logs', tag: 'Verified Claims' },
+        { title: 'Non-Monetary Progress', desc: 'Personal study tracking — zero payouts/UPI', tag: 'Zero Risk' },
         { title: 'Safe-Mode Permissions', desc: 'Only Notification &amp; Internet requested', tag: 'Play Policy Safe' },
       ],
       footer: 'Contact: Mohammad Sajid Qureshi • 9131585326',

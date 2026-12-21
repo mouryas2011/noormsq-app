@@ -1,7 +1,7 @@
 {
   "name": "noormsq-app",
-  "version": "2.1.0",
-  "description": "Noormsq — Quizzes, Library, Official Portals, 5-Slot Business Ads & Utility",
+  "version": "3.0.0",
+  "description": "Noormsq — Safe Learning, Media, 5-Slot Ads & All-India Portals",
   "type": "module",
   "main": "index.js",
   "scripts": {
