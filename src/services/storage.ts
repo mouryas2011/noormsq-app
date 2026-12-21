@@ -29,7 +29,7 @@ export function loadAppState(): AppState {
     return {
       ...base,
       ...parsed,
-      version: '3.0.0',
+      version: '3.2.0',
       currentUserId: activeUserId,
       users: cleanUsers,
       prayers: Array.isArray(parsed.prayers) && parsed.prayers.length > 0 ? parsed.prayers : base.prayers,
@@ -50,6 +50,9 @@ export function loadAppState(): AppState {
       settings: {
         ...base.settings,
         ...(parsed.settings || {}),
+        // Ensure plaintext legacy field is replaced by hashed owner credentials
+        adminUserId: parsed.settings?.adminUserId || base.settings.adminUserId,
+        adminPasswordHash: parsed.settings?.adminPasswordHash || base.settings.adminPasswordHash,
         admin2FA: {
           ...base.settings.admin2FA,
           ...(parsed.settings?.admin2FA || {}),

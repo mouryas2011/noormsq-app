@@ -114,6 +114,14 @@ export async function hashRecoveryCode(code: string): Promise<string> {
     .join('');
 }
 
+export async function hashAdminPassword(password: string): Promise<string> {
+  const data = new TextEncoder().encode(`noormsq-admin-v1:${password}`);
+  const digest = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
 export function formatSecretGrouped(secret: string): string {
   return secret.replace(/(.{4})/g, '$1 ').trim();
 }

@@ -17,7 +17,7 @@ Production-ready Android mobile app (`com.noormsq.app`, v1.0.0) built strictly p
 7. **Audio, Video & Bayanaat Center** — Quran Videos, Bayanaat (A/V), and Quran Tafseer with play/pause, seek bar, buffering state, playback speed & engagement timer.
 8. **Points & 20,000-Point (₹5) Wallet** — Live points counter, 5,000-point milestone marker, daily caps, earning rules, and 4-step UPI payout claim workflow.
 9. **Optional Support** — Exact mandatory English disclosure + admin-configurable link/QR placeholder (zero hardcoded bank/IFSC/QR/GST numbers).
-10. **Owner Self-Service Admin Panel** — Password-protected CMS (default password: `NoormsqAdmin@2026` — change immediately inside *Rules & Backup*).
+10. **Owner Self-Service Admin Panel** — Protected with hashed Admin User ID + Password (SHA-256, zero plaintext stored) + optional offline RFC 6238 TOTP Two-Factor Authentication (2FA).
 
 ## Automated Android APK & AAB Builds (GitHub Actions)
 Push to `main` (or tag `v1.0.0`) to automatically build **both** `noormsq-release.apk` and `noormsq-release.aab` via [.github/workflows/build-android.yml](.github/workflows/build-android.yml).

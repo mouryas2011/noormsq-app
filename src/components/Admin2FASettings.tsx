@@ -8,6 +8,7 @@ import {
   formatSecretGrouped,
   generateBase32Secret,
   generateRecoveryCodes,
+  hashAdminPassword,
   hashRecoveryCode,
   verifyTotpCode,
 } from '../services/totp';
@@ -77,7 +78,8 @@ export const Admin2FASettings: React.FC = () => {
   };
 
   const verifyOwnerAction = async (): Promise<boolean> => {
-    if (verifyPass !== state.settings.adminPassword) {
+    const inputHash = await hashAdminPassword(verifyPass);
+    if (inputHash !== state.settings.adminPasswordHash) {
       setManageError('Incorrect Admin Password.');
       return false;
     }

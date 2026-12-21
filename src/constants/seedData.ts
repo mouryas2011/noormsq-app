@@ -652,7 +652,7 @@ export const SEED_MEDIA: MediaItem[] = [
 
 export function createInitialState(): AppState {
   return {
-    version: '3.1.0',
+    version: '3.2.0',
     theme: 'day',
     onboardingDone: false,
     currentUserId: null,
@@ -669,7 +669,8 @@ export function createInitialState(): AppState {
     takedownLogs: [],
     deletionRequests: [],
     settings: {
-      adminPassword: 'NoormsqAdmin@2026',
+      adminUserId: 'Bhopalisq',
+      adminPasswordHash: '7dbfdb4936da3999799ebaa939ed0d272f0217c27ae66b18ce918d8651a2ac39',
       admin2FA: {
         enabled: false,
         secret: '',

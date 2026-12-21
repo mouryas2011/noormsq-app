@@ -283,7 +283,8 @@ export interface Admin2FAConfig {
 }
 
 export interface AppSettings {
-  adminPassword: string;
+  adminUserId: string;
+  adminPasswordHash: string;
   admin2FA: Admin2FAConfig;
   notificationsEnabled: boolean;
   maxCacheMb: number;

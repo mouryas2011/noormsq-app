@@ -34,7 +34,7 @@ import {
 import { APP_INFO } from '../constants/theme';
 import { clearTemporaryCache, formatBytes, getCacheStats, getAssetObjectUrl, saveUploadedFile } from '../services/mediaCache';
 import { checkTextForRiskKeywords, runLiveCopyrightCheck } from '../services/copyrightGuard';
-import { hashRecoveryCode, verifyTotpCode } from '../services/totp';
+import { hashAdminPassword, hashRecoveryCode, verifyTotpCode } from '../services/totp';
 import { Admin2FASettings } from '../components/Admin2FASettings';
 
 type AdminTab =
@@ -91,6 +91,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
 
   const [unlocked, setUnlocked] = useState(false);
   const [loginStage, setLoginStage] = useState<'password' | 'totp'>('password');
+  const [userIdInput, setUserIdInput] = useState('');
   const [passInput, setPassInput] = useState('');
   const [totpInput, setTotpInput] = useState('');
   const [useRecoveryMode, setUseRecoveryMode] = useState(false);
@@ -228,6 +229,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
   const [supportDraft, setSupportDraft] = useState(state.settings.support);
   const [rulesDraft, setRulesDraft] = useState(state.settings.pointRules);
   const [maxCacheDraft, setMaxCacheDraft] = useState(String(state.settings.maxCacheMb));
+  const [newAdminUserId, setNewAdminUserId] = useState('');
   const [newAdminPass, setNewAdminPass] = useState('');
   const [backupText, setBackupText] = useState('');
 
@@ -251,6 +253,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
     setUnlocked(true);
     setLoginStage('password');
     setAuthErr('');
+    setUserIdInput('');
     setPassInput('');
     setTotpInput('');
     setUseRecoveryMode(false);
@@ -271,8 +274,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
     }
 
     if (loginStage === 'password') {
-      if (passInput !== state.settings.adminPassword) {
-        recordFailedAttempt('Incorrect Admin Password / PIN.');
+      const idMatch = userIdInput.trim().toLowerCase() === (state.settings.adminUserId || '').trim().toLowerCase();
+      const inputHash = await hashAdminPassword(passInput);
+      const passMatch = inputHash === state.settings.adminPasswordHash;
+      if (!idMatch || !passMatch) {
+        recordFailedAttempt('Incorrect Admin User ID or Password.');
         return;
       }
       setAuthErr('');
@@ -346,17 +352,33 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
             {authErr && <div style={{ color: 'var(--danger)', fontSize: '0.82rem', fontWeight: 600 }}>{authErr}</div>}
 
             {loginStage === 'password' ? (
-              <div className="field">
-                <label>Admin Password / PIN</label>
-                <input
-                  className="input"
-                  type="password"
-                  placeholder="Enter Admin Password"
-                  value={passInput}
-                  onChange={(e) => setPassInput(e.target.value)}
-                  disabled={isLockedOut}
-                  required
-                />
+              <div className="stack" style={{ gap: 10 }}>
+                <div className="field">
+                  <label>Admin User ID</label>
+                  <input
+                    className="input"
+                    type="text"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    placeholder="Enter Admin User ID"
+                    value={userIdInput}
+                    onChange={(e) => setUserIdInput(e.target.value)}
+                    disabled={isLockedOut}
+                    required
+                  />
+                </div>
+                <div className="field">
+                  <label>Admin Password</label>
+                  <input
+                    className="input"
+                    type="password"
+                    placeholder="Enter Admin Password"
+                    value={passInput}
+                    onChange={(e) => setPassInput(e.target.value)}
+                    disabled={isLockedOut}
+                    required
+                  />
+                </div>
               </div>
             ) : useRecoveryMode ? (
               <div className="field">
@@ -1389,9 +1411,33 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
             </div>
 
             <div className="card stack">
-              <strong style={{ fontSize: '0.92rem' }}><ShieldCheck size={15} style={{ verticalAlign: 'middle' }} /> Change Admin Password / PIN</strong>
-              <input className="input" type="password" placeholder="New Secure Password (6+ chars)" value={newAdminPass} onChange={(e) => setNewAdminPass(e.target.value)} />
-              <button type="button" className="btn btn-emerald btn-sm" onClick={() => { if (newAdminPass.length < 6) { showToast('Use 6+ characters.'); return; } adminUpdateSettings({ adminPassword: newAdminPass }); setNewAdminPass(''); }}>Update Password</button>
+              <strong style={{ fontSize: '0.92rem' }}><ShieldCheck size={15} style={{ verticalAlign: 'middle' }} /> Change Admin User ID / Password</strong>
+              <input className="input" type="text" placeholder="New Admin User ID (leave blank to keep current)" value={newAdminUserId} onChange={(e) => setNewAdminUserId(e.target.value)} />
+              <input className="input" type="password" placeholder="New Strong Password (8+ chars)" value={newAdminPass} onChange={(e) => setNewAdminPass(e.target.value)} />
+              <button
+                type="button"
+                className="btn btn-emerald btn-sm"
+                onClick={async () => {
+                  const updates: Partial<typeof state.settings> = {};
+                  if (newAdminUserId.trim()) {
+                    updates.adminUserId = newAdminUserId.trim();
+                  }
+                  if (newAdminPass) {
+                    if (newAdminPass.length < 8) { showToast('Use at least 8 characters for password.'); return; }
+                    updates.adminPasswordHash = await hashAdminPassword(newAdminPass);
+                  }
+                  if (!updates.adminUserId && !updates.adminPasswordHash) {
+                    showToast('Enter a new User ID or Password.');
+                    return;
+                  }
+                  adminUpdateSettings(updates);
+                  setNewAdminUserId('');
+                  setNewAdminPass('');
+                  showToast('Admin credentials updated securely (SHA-256 hashed).');
+                }}
+              >
+                Update Credentials
+              </button>
             </div>
 
             <div className="card stack">
