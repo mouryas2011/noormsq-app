@@ -3,6 +3,7 @@ import { createInitialState } from '../constants/seedData';
 
 const STORAGE_KEY = 'noormsq_app_state_v3_safe';
 const LEGACY_KEYS = ['noormsq_app_state_v1', 'noormsq_app_state_v2'];
+const PREV_DEFAULT_ADMIN_HASH = '7dbfdb4936da3999799ebaa939ed0d272f0217c27ae66b18ce918d8651a2ac39';
 
 export function loadAppState(): AppState {
   try {
@@ -29,7 +30,7 @@ export function loadAppState(): AppState {
     return {
       ...base,
       ...parsed,
-      version: '3.5.0',
+      version: '3.5.1',
       currentUserId: activeUserId,
       users: cleanUsers,
       prayers: Array.isArray(parsed.prayers) && parsed.prayers.length > 0 ? parsed.prayers : base.prayers,
@@ -63,7 +64,10 @@ export function loadAppState(): AppState {
         ...(parsed.settings || {}),
         // Ensure plaintext legacy field is replaced by hashed owner credentials
         adminUserId: parsed.settings?.adminUserId || base.settings.adminUserId,
-        adminPasswordHash: parsed.settings?.adminPasswordHash || base.settings.adminPasswordHash,
+        adminPasswordHash:
+          !parsed.settings?.adminPasswordHash || parsed.settings.adminPasswordHash === PREV_DEFAULT_ADMIN_HASH
+            ? base.settings.adminPasswordHash
+            : parsed.settings.adminPasswordHash,
         admin2FA: {
           ...base.settings.admin2FA,
           ...(parsed.settings?.admin2FA || {}),
