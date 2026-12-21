@@ -8,41 +8,41 @@ interface BottomBannerAdProps {
   tickerOverride?: TickerConfig;
 }
 
+/**
+ * Single dedicated fixed non-overlapping bottom banner slot.
+ * Physically sits below the scrollable .screen-body (true 3-zone flex layout)
+ * so NO card, text, or button (including Request Deletion) is EVER covered!
+ */
 export const BottomBannerAd: React.FC<BottomBannerAdProps> = ({ ads, unitKey, tickerOverride }) => {
   const { state } = useApp();
   const ticker = tickerOverride || state.settings.ticker;
+  const activeUnitId = ads[unitKey] || ads.bannerUnitIdGlobal;
   const showBanner = ads.bannerEnabled;
   const showTicker = ticker.enabled && ticker.text.trim().length > 0;
 
   if (!showBanner && !showTicker) return null;
 
-  const activeUnitId = ads[unitKey] || ads.bannerUnitIdGlobal;
-  const adText = activeUnitId
-    ? `Sponsored Banner • AdMob Unit: ${activeUnitId.slice(0, 22)}${activeUnitId.length > 22 ? '…' : ''}`
-    : 'Noormsq Reserved Ad Banner Space • Connect Live AdMob Unit ID in Admin CMS';
+  // Render ONE clean bottom slot: show AdMob Banner when enabled (and Ticker only when banner is disabled OR inside single compact strip)
+  const displayLabel = activeUnitId
+    ? `Sponsored • Unit: ${activeUnitId}`
+    : showTicker
+    ? ticker.text
+    : 'Sponsored Banner Space (Noormsq)';
 
   return (
-    <div className="bottom-dock" role="complementary" aria-label="Announcements and Advertisement">
-      {showTicker && (
-        <div className="ticker-bar" aria-label="Business advertisement ticker">
-          <span className="ticker-label">AD INFO</span>
+    <div className="bottom-dock" role="complementary" aria-label="Advertisement banner">
+      <div className="banner-ad-bar" data-ad-unit={activeUnitId || ''}>
+        <span className="ad-badge">AD</span>
+        {!activeUnitId && showTicker ? (
           <div className="ticker-track">
-            <span
-              className="ticker-text"
-              style={{ animationDuration: `${Math.max(12, ticker.speedSec || 22)}s` }}
-            >
-              {ticker.text}
+            <span className="ticker-text" style={{ animationDuration: `${Math.max(14, ticker.speedSec || 22)}s`, color: '#F4D58D' }}>
+              {displayLabel}
             </span>
           </div>
-        </div>
-      )}
-
-      {showBanner && (
-        <div className="banner-ad-bar" data-ad-unit={activeUnitId || ''}>
-          <span className="ad-badge">AD</span>
-          <span className="ad-slot-text">{adText}</span>
-        </div>
-      )}
+        ) : (
+          <span className="ad-slot-text">{displayLabel}</span>
+        )}
+      </div>
     </div>
   );
 };

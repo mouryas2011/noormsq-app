@@ -1,6 +1,6 @@
 {
   "name": "noormsq-app",
-  "version": "3.3.0",
+  "version": "3.4.0",
   "description": "Noormsq — Safe Learning, Media, 5-Slot Ads & All-India Portals",
   "type": "module",
   "main": "index.js",

@@ -13,8 +13,8 @@ android {
     defaultConfig {
         applicationId "com.noormsq.app"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 7
-        versionName "3.3.0"
+        versionCode 8
+        versionName "3.4.0"
         targetSdkVersion rootProject.ext.targetSdkVersion
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {

@@ -150,8 +150,13 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({ onNavigate }) => {
         </div>
 
         <div className="home-grid">
-          {cards.map((card) => (
-            <button key={card.id} className="nav-card" onClick={() => onNavigate(card.id)} type="button">
+          {cards.map((card, idx) => (
+            <button
+              key={card.id}
+              className={`nav-card ${idx === cards.length - 1 && cards.length % 2 === 1 ? 'nav-card-wide' : ''}`}
+              onClick={() => onNavigate(card.id)}
+              type="button"
+            >
               <div className="row-between" style={{ width: '100%', flexWrap: 'wrap', gap: 4 }}>
                 <div className="nav-card-icon">{card.icon}</div>
                 <span className="badge">{card.badge}</span>

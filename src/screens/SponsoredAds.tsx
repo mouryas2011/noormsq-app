@@ -85,13 +85,13 @@ export const SponsoredAds: React.FC<SponsoredAdsProps> = ({ onBack }) => {
               )}
 
               <div>
-                <h2 style={{ margin: 0, fontSize: '1.16rem' }}>{slot.businessName}</h2>
-                <div className="muted" style={{ fontWeight: 600, fontSize: '0.82rem', color: 'var(--forest)' }}>
+                <h2 style={{ margin: 0, fontSize: '1.14rem', wordBreak: 'break-word' }}>{slot.businessName}</h2>
+                <div className="muted" style={{ fontWeight: 600, fontSize: '0.82rem', color: 'var(--forest)', wordBreak: 'break-word' }}>
                   {slot.categoryLabel}
                 </div>
               </div>
 
-              <p style={{ margin: 0, fontSize: '0.88rem', lineHeight: 1.5 }}>{slot.description}</p>
+              <p style={{ margin: 0, fontSize: '0.88rem', lineHeight: 1.5, wordBreak: 'break-word', overflowWrap: 'anywhere' }}>{slot.description}</p>
 
               {promoSrc && (
                 <div className="card" style={{ background: 'var(--surface-alt)', padding: 10 }}>
@@ -118,10 +118,10 @@ export const SponsoredAds: React.FC<SponsoredAdsProps> = ({ onBack }) => {
 
               <div className="divider" />
 
-              <div className="stack" style={{ gap: 6, fontSize: '0.84rem' }}>
-                <div className="row"><MapPin size={15} color="#2B664C" style={{ flexShrink: 0 }} /><span>{slot.address}</span></div>
-                <div className="row"><User size={15} color="#2B664C" style={{ flexShrink: 0 }} /><span>Contact: <strong>{slot.contactPerson}</strong></span></div>
-                <div className="row"><Calendar size={15} color="#2B664C" style={{ flexShrink: 0 }} /><span>Validity: {slot.validityLabel}</span></div>
+              <div className="stack" style={{ gap: 6, fontSize: '0.84rem', wordBreak: 'break-word', overflowWrap: 'anywhere' }}>
+                <div className="row" style={{ alignItems: 'flex-start' }}><MapPin size={15} color="#2B664C" style={{ flexShrink: 0, marginTop: 2 }} /><span>{slot.address}</span></div>
+                <div className="row" style={{ alignItems: 'flex-start' }}><User size={15} color="#2B664C" style={{ flexShrink: 0, marginTop: 2 }} /><span>Contact: <strong>{slot.contactPerson}</strong></span></div>
+                <div className="row" style={{ alignItems: 'flex-start' }}><Calendar size={15} color="#2B664C" style={{ flexShrink: 0, marginTop: 2 }} /><span>Validity: {slot.validityLabel}</span></div>
               </div>
 
               <div className="grid-2">

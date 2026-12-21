@@ -612,10 +612,28 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return out;
   }, [currentUser, showToast]);
 
-  const appendTakedown = (prev: AppState, itemType: TakedownLog['itemType'], itemTitle: string, action: TakedownLog['action'], reason: string): TakedownLog[] => [
-    { id: makeId('td'), itemType, itemTitle, reason: reason || 'Admin moderation action', action, timestamp: new Date().toISOString() },
-    ...prev.takedownLogs,
-  ].slice(0, 200);
+  // CMS-06: Strict deduplication + 5s idempotency window so 1 Hide action NEVER creates 5 entries!
+  const appendTakedown = (
+    prev: AppState,
+    itemType: TakedownLog['itemType'],
+    itemTitle: string,
+    action: TakedownLog['action'],
+    reason: string
+  ): TakedownLog[] => {
+    const nowMs = Date.now();
+    const isDup = prev.takedownLogs.some(
+      (t) =>
+        t.itemType === itemType &&
+        t.itemTitle === itemTitle &&
+        t.action === action &&
+        nowMs - new Date(t.timestamp).getTime() < 5000
+    );
+    if (isDup) return prev.takedownLogs;
+    return [
+      { id: makeId('td'), itemType, itemTitle, reason: reason || 'Admin moderation action', action, timestamp: new Date(nowMs).toISOString() },
+      ...prev.takedownLogs,
+    ].slice(0, 200);
+  };
 
   const adminAddOrUpdatePrayer = useCallback((prayer: PrayerItem) => {
     setState((prev) => ({

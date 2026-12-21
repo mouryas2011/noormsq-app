@@ -959,12 +959,12 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
         <div className="tabs">
           {([
             ['moderation', 'Users & Takedown'],
-            ['slots', '5-Slot Ads'],
+            ['slots', '5-Slot Business Ads'],
             ['quizzes', 'Quiz CMS'],
             ['links', 'All-India Portals'],
-            ['books', 'Books & PDF'],
-            ['media', 'Audio & Video'],
-            ['namaz', 'Tracker CMS'],
+            ['books', 'Books & PDF Upload'],
+            ['media', 'Audio & Video Upload'],
+            ['namaz', 'Namaz Tracker CMS'],
             ['ads_disclaimer', 'AdMob, Ticker & Legal'],
             ['rules_backup', 'Security, 2FA & Cache'],
           ] as [AdminTab, string][]).map(([id, label]) => (
@@ -1089,6 +1089,51 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
                 <input className="input" placeholder="Instagram URL" value={slotDraft.instagramUrl || ''} onChange={(e) => setSlotDraft({ ...slotDraft, instagramUrl: e.target.value })} />
                 <input className="input" placeholder="YouTube URL" value={slotDraft.youtubeUrl || ''} onChange={(e) => setSlotDraft({ ...slotDraft, youtubeUrl: e.target.value })} />
                 <input className="input" placeholder="Website URL" value={slotDraft.websiteUrl || ''} onChange={(e) => setSlotDraft({ ...slotDraft, websiteUrl: e.target.value })} />
+              </div>
+
+              <div className="grid-2">
+                <button
+                  type="button"
+                  className="btn btn-outline btn-sm"
+                  onClick={() => {
+                    setSlotDraft((prev) => ({
+                      ...prev,
+                      posterUrl: '',
+                      posterAssetKey: undefined,
+                      brochurePdfUrl: '',
+                      brochureAssetKey: undefined,
+                      mediaPromoUrl: '',
+                      mediaPromoAssetKey: undefined,
+                    }));
+                    showToast(`Media cleared from Slot ${slotDraft.slotNumber}. Tap Save to confirm.`);
+                  }}
+                >
+                  Clear / Remove Media
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-danger btn-sm"
+                  onClick={() => {
+                    const reset: SponsoredSlot = {
+                      slotNumber: slotDraft.slotNumber,
+                      active: false,
+                      status: 'hidden',
+                      businessName: `Business Listing — Slot ${slotDraft.slotNumber}`,
+                      categoryLabel: 'Available Category',
+                      description: 'Ready for verified advertiser details.',
+                      address: `Slot ${slotDraft.slotNumber}`,
+                      contactPerson: APP_INFO.ownerName,
+                      phoneOrWhatsapp: APP_INFO.ownerMobile,
+                      validityLabel: 'Not set',
+                    };
+                    setSlotDraft(reset);
+                    adminUpdateSponsoredSlot(reset);
+                    setSlotSavedPreview(false);
+                    showToast(`Slot ${slotDraft.slotNumber} reset cleanly.`);
+                  }}
+                >
+                  Reset Slot {slotDraft.slotNumber}
+                </button>
               </div>
 
               <button
@@ -1341,6 +1386,23 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
                     <span className={`badge ${(b.status || 'published') === 'published' ? 'badge-paid' : 'badge-pending'}`}>{b.status || 'published'}</span>
                   </div>
                   <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}>
+                    <button
+                      type="button"
+                      className="btn btn-outline btn-sm"
+                      onClick={async () => {
+                        if (b.pdfAssetKey) {
+                          const url = await getAssetObjectUrl(b.pdfAssetKey);
+                          if (url) { setBPreviewUrl(url); showToast('PDF preview loaded above.'); return; }
+                        }
+                        if (b.pdfUrl) {
+                          openExternalLink({ url: b.pdfUrl, label: b.title, kind: 'external' });
+                          return;
+                        }
+                        showToast(`${b.title} has ${b.samplePages?.length || b.totalPages} readable page(s).`);
+                      }}
+                    >
+                      <Eye size={13} /> Preview
+                    </button>
                     <button type="button" className="btn btn-outline btn-sm" onClick={() => { setBEditId(b.id); setBTitle(b.title); setBAuthor(b.author); setBShelf(b.shelf); setBFormat(b.format); setBDesc(b.description); setBPdfUrl(b.pdfUrl || ''); setBPdfAssetKey(b.pdfAssetKey); setBSourceVerified(Boolean(b.sourceVerified)); }}><Edit3 size={13} /> Edit/Replace</button>
                     {(b.status || 'published') === 'published' ? (
                       <button type="button" className="btn btn-outline btn-sm" onClick={() => adminSetBookStatus(b.id, 'hidden', 'Hidden by owner')}><EyeOff size={13} /> Takedown</button>
@@ -1433,6 +1495,22 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
                     <span className={`badge ${(m.status || 'published') === 'published' ? 'badge-paid' : 'badge-pending'}`}>{m.status || 'published'}</span>
                   </div>
                   <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}>
+                    <button
+                      type="button"
+                      className="btn btn-outline btn-sm"
+                      onClick={async () => {
+                        if (m.mediaAssetKey) {
+                          const url = await getAssetObjectUrl(m.mediaAssetKey);
+                          if (url) { setMKind(m.kind); setMPreviewUrl(url); showToast('Loaded in player preview above.'); return; }
+                        }
+                        if (m.streamUrl) {
+                          setMKind(m.kind); setMPreviewUrl(m.streamUrl); showToast('Cloud stream loaded in preview above.'); return;
+                        }
+                        showToast('No media file attached yet — Edit/Replace to upload.');
+                      }}
+                    >
+                      <Eye size={13} /> Play
+                    </button>
                     <button type="button" className="btn btn-outline btn-sm" onClick={() => { setMEditId(m.id); setMTitle(m.title); setMSpeaker(m.speaker); setMTab(m.tab); setMKind(m.kind); setMDurationLabel(m.durationLabel); setMDurationSec(m.durationSec); setMStreamUrl(m.streamUrl || ''); setMAssetKey(m.mediaAssetKey); setMDesc(m.description); setMSourceVerified(Boolean(m.sourceVerified)); }}><Edit3 size={13} /> Edit/Replace</button>
                     {(m.status || 'published') === 'published' ? (
                       <button type="button" className="btn btn-outline btn-sm" onClick={() => adminSetMediaStatus(m.id, 'hidden', 'Hidden by owner')}><EyeOff size={13} /> Takedown</button>

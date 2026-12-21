@@ -1,0 +1,3 @@
+# Replace pub-XXXXXXXXXXXXXXXX with Mohammad Sajid Qureshi's AdMob Publisher ID
+# Host this file at the root of your verified developer domain / GitHub Pages site.
+google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0

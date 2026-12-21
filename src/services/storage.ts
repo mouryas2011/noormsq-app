@@ -29,7 +29,7 @@ export function loadAppState(): AppState {
     return {
       ...base,
       ...parsed,
-      version: '3.2.0',
+      version: '3.4.0',
       currentUserId: activeUserId,
       users: cleanUsers,
       prayers: Array.isArray(parsed.prayers) && parsed.prayers.length > 0 ? parsed.prayers : base.prayers,
@@ -45,7 +45,18 @@ export function loadAppState(): AppState {
         Array.isArray(parsed.usefulLinks) && parsed.usefulLinks.length > 0 ? parsed.usefulLinks : base.usefulLinks,
       engagementByUser: parsed.engagementByUser || {},
       activityLogs: Array.isArray(parsed.activityLogs) ? parsed.activityLogs : [],
-      takedownLogs: Array.isArray(parsed.takedownLogs) ? parsed.takedownLogs : [],
+      takedownLogs: Array.isArray(parsed.takedownLogs)
+        ? parsed.takedownLogs.filter((item, idx, arr) => {
+            const firstIdx = arr.findIndex(
+              (o) =>
+                o.itemType === item.itemType &&
+                o.itemTitle === item.itemTitle &&
+                o.action === item.action &&
+                Math.abs(new Date(o.timestamp).getTime() - new Date(item.timestamp).getTime()) < 5000
+            );
+            return firstIdx === idx;
+          })
+        : [],
       deletionRequests: Array.isArray(parsed.deletionRequests) ? parsed.deletionRequests : [],
       settings: {
         ...base.settings,
