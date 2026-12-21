@@ -282,10 +282,18 @@ export interface Admin2FAConfig {
   enabledAt?: string;
 }
 
+export interface EmailOtpConfig {
+  enabled: boolean;
+  serviceId: string;
+  templateId: string;
+  publicKey: string;
+}
+
 export interface AppSettings {
   adminUserId: string;
   adminPasswordHash: string;
   admin2FA: Admin2FAConfig;
+  emailOtp: EmailOtpConfig;
   notificationsEnabled: boolean;
   maxCacheMb: number;
   disclaimer: DisclaimerConfig;

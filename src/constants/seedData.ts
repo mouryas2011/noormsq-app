@@ -652,7 +652,7 @@ export const SEED_MEDIA: MediaItem[] = [
 
 export function createInitialState(): AppState {
   return {
-    version: '3.2.0',
+    version: '3.5.0',
     theme: 'day',
     onboardingDone: false,
     currentUserId: null,
@@ -675,6 +675,12 @@ export function createInitialState(): AppState {
         enabled: false,
         secret: '',
         recoveryCodeHashes: [],
+      },
+      emailOtp: {
+        enabled: false,
+        serviceId: '',
+        templateId: '',
+        publicKey: '',
       },
       notificationsEnabled: false,
       maxCacheMb: 100,

@@ -29,7 +29,7 @@ export function loadAppState(): AppState {
     return {
       ...base,
       ...parsed,
-      version: '3.4.0',
+      version: '3.5.0',
       currentUserId: activeUserId,
       users: cleanUsers,
       prayers: Array.isArray(parsed.prayers) && parsed.prayers.length > 0 ? parsed.prayers : base.prayers,
@@ -67,6 +67,10 @@ export function loadAppState(): AppState {
         admin2FA: {
           ...base.settings.admin2FA,
           ...(parsed.settings?.admin2FA || {}),
+        },
+        emailOtp: {
+          ...base.settings.emailOtp,
+          ...(parsed.settings?.emailOtp || {}),
         },
         disclaimer: {
           ...base.settings.disclaimer,

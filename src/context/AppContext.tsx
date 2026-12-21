@@ -822,6 +822,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         ...prev.settings,
         ...partial,
         admin2FA: partial.admin2FA ? { ...prev.settings.admin2FA, ...partial.admin2FA } : prev.settings.admin2FA,
+        emailOtp: partial.emailOtp ? { ...prev.settings.emailOtp, ...partial.emailOtp } : prev.settings.emailOtp,
         disclaimer: partial.disclaimer ? { ...prev.settings.disclaimer, ...partial.disclaimer } : prev.settings.disclaimer,
         ticker: partial.ticker ? { ...prev.settings.ticker, ...partial.ticker } : prev.settings.ticker,
         ads: partial.ads ? { ...prev.settings.ads, ...partial.ads } : prev.settings.ads,

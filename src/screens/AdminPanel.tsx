@@ -36,6 +36,8 @@ import { clearTemporaryCache, formatBytes, getCacheStats, getAssetObjectUrl, sav
 import { checkTextForRiskKeywords, runLiveCopyrightCheck } from '../services/copyrightGuard';
 import { hashAdminPassword, hashRecoveryCode, verifyTotpCode } from '../services/totp';
 import { Admin2FASettings } from '../components/Admin2FASettings';
+import { EmailOtpSettings } from '../components/EmailOtpSettings';
+import { isEmailOtpConfigured, sendEmailOtp, verifyEmailOtp } from '../services/emailOtp';
 
 type AdminTab =
   | 'moderation'
@@ -95,9 +97,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
   const [passInput, setPassInput] = useState('');
   const [totpInput, setTotpInput] = useState('');
   const [useRecoveryMode, setUseRecoveryMode] = useState(false);
-  // Secure Reset Password fields
+  // Secure Reset Password fields (mandatory Email OTP when configured!)
   const [resetUserId, setResetUserId] = useState('');
   const [resetContact, setResetContact] = useState('');
+  const [resetEmailOtpSent, setResetEmailOtpSent] = useState(false);
+  const [resetEmailOtpSending, setResetEmailOtpSending] = useState(false);
+  const [resetEmailOtpCode, setResetEmailOtpCode] = useState('');
+  const [resetEmailOtpInfo, setResetEmailOtpInfo] = useState('');
   const [resetVerifyCode, setResetVerifyCode] = useState('');
   const [resetNewPass, setResetNewPass] = useState('');
   const [resetConfirmPass, setResetConfirmPass] = useState('');
@@ -273,6 +279,35 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
     setMaxCacheDraft(String(state.settings.maxCacheMb));
   };
 
+  const handleSendAdminResetEmailOtp = async () => {
+    setAuthErr('');
+    setResetEmailOtpInfo('');
+    if (Date.now() < lockoutUntil) {
+      setAuthErr(`Locked. Please wait ${lockSecondsLeft}s.`);
+      return;
+    }
+    const idOk = resetUserId.trim().toLowerCase() === (state.settings.adminUserId || '').trim().toLowerCase();
+    const emailOk = resetContact.trim().toLowerCase() === APP_INFO.ownerEmail.toLowerCase();
+    if (!idOk || !emailOk) {
+      recordFailedAttempt('Enter the exact registered Admin User ID & Owner Email to send OTP.');
+      return;
+    }
+    setResetEmailOtpSending(true);
+    const res = await sendEmailOtp({
+      cfg: state.settings.emailOtp,
+      toEmail: APP_INFO.ownerEmail,
+      recipientName: APP_INFO.ownerName,
+      purpose: 'admin_reset',
+    });
+    setResetEmailOtpSending(false);
+    if (!res.ok) {
+      setAuthErr(res.message);
+      return;
+    }
+    setResetEmailOtpSent(true);
+    setResetEmailOtpInfo(res.message);
+  };
+
   const handleUnlock = async (e: React.FormEvent) => {
     e.preventDefault();
     if (Date.now() < lockoutUntil) {
@@ -294,8 +329,45 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
         return;
       }
 
-      // If 2FA is active, require live 6-digit TOTP OR one-time recovery code
-      if (state.settings.admin2FA?.enabled && state.settings.admin2FA?.secret) {
+      const emailOtpEnabled = isEmailOtpConfigured(state.settings.emailOtp);
+      const totpEnabled = Boolean(state.settings.admin2FA?.enabled && state.settings.admin2FA?.secret);
+
+      // Mandatory Email OTP / 2FA requirement: block unverified direct password reset!
+      if (!emailOtpEnabled && !totpEnabled) {
+        setAuthErr(
+          'Unverified reset is blocked for security. Sign in first and configure Real Email OTP (EmailJS) or Authenticator 2FA inside Security, 2FA & Cache.'
+        );
+        return;
+      }
+
+      if (resetNewPass.length < 8) {
+        setAuthErr('New password must be at least 8 characters.');
+        return;
+      }
+      if (resetNewPass !== resetConfirmPass) {
+        setAuthErr('Passwords do not match.');
+        return;
+      }
+
+      // Mandatory Email OTP check when EmailJS is configured
+      if (emailOtpEnabled) {
+        if (!resetEmailOtpSent) {
+          setAuthErr('Tap "Send OTP to Email" and enter the 6-digit code from your email inbox first.');
+          return;
+        }
+        const otpRes = await verifyEmailOtp({
+          toEmail: APP_INFO.ownerEmail,
+          code: resetEmailOtpCode,
+          purpose: 'admin_reset',
+        });
+        if (!otpRes.ok) {
+          recordFailedAttempt(otpRes.message);
+          return;
+        }
+      }
+
+      // Mandatory 2FA check when 2FA is enabled
+      if (totpEnabled) {
         const totpOk = await verifyTotpCode(state.settings.admin2FA.secret, resetVerifyCode, 1);
         let recoveryUsedHash: string | null = null;
         if (!totpOk) {
@@ -317,25 +389,19 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
         }
       }
 
-      if (resetNewPass.length < 8) {
-        setAuthErr('New password must be at least 8 characters.');
-        return;
-      }
-      if (resetNewPass !== resetConfirmPass) {
-        setAuthErr('Passwords do not match.');
-        return;
-      }
-
       const newHash = await hashAdminPassword(resetNewPass);
       adminUpdateSettings({ adminPasswordHash: newHash });
       setFailedAttempts(0);
       setAuthErr('');
       setResetUserId('');
       setResetContact('');
+      setResetEmailOtpSent(false);
+      setResetEmailOtpCode('');
+      setResetEmailOtpInfo('');
       setResetVerifyCode('');
       setResetNewPass('');
       setResetConfirmPass('');
-      setResetSuccessMsg('Admin password reset successfully! Sign in with your new password.');
+      setResetSuccessMsg('Verified! Admin password reset successfully. Sign in with your new password.');
       setLoginStage('password');
       showToast('Admin password updated securely (SHA-256 hashed).');
       return;
@@ -469,6 +535,16 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
               </div>
             ) : loginStage === 'reset' ? (
               <div className="stack" style={{ gap: 10 }}>
+                {!isEmailOtpConfigured(state.settings.emailOtp) && (
+                  <div className="card" style={{ background: 'var(--gold-soft)', borderColor: 'var(--gold)', padding: 9, fontSize: '0.76rem' }}>
+                    <strong>Real Email OTP Setup Note:</strong> To receive a 6-digit OTP in your inbox, configure free EmailJS keys inside <em>Admin CMS → Security, 2FA &amp; Cache → Real Email OTP</em>. Direct unverified reset is blocked.
+                  </div>
+                )}
+                {resetEmailOtpInfo && (
+                  <div className="card" style={{ background: 'var(--success-soft)', borderColor: 'var(--success)', color: 'var(--success)', padding: 9, fontSize: '0.76rem' }}>
+                    {resetEmailOtpInfo}
+                  </div>
+                )}
                 <div className="field">
                   <label>Registered Admin User ID</label>
                   <input
@@ -484,18 +560,45 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
                   />
                 </div>
                 <div className="field">
-                  <label>Registered Owner Email or Mobile</label>
-                  <input
-                    className="input"
-                    type="text"
-                    autoCapitalize="none"
-                    placeholder="Enter registered email or 10-digit mobile"
-                    value={resetContact}
-                    onChange={(e) => setResetContact(e.target.value)}
-                    disabled={isLockedOut}
-                    required
-                  />
+                  <label>Registered Owner Email</label>
+                  <div className="row">
+                    <input
+                      className="input"
+                      type="email"
+                      autoCapitalize="none"
+                      placeholder="Enter registered owner email"
+                      value={resetContact}
+                      onChange={(e) => setResetContact(e.target.value)}
+                      disabled={isLockedOut}
+                      required
+                    />
+                    <button
+                      type="button"
+                      className="btn btn-gold btn-sm"
+                      style={{ whiteSpace: 'nowrap' }}
+                      onClick={handleSendAdminResetEmailOtp}
+                      disabled={isLockedOut || resetEmailOtpSending || !resetUserId.trim() || !resetContact.trim()}
+                    >
+                      {resetEmailOtpSending ? 'Sending…' : resetEmailOtpSent ? 'Resend OTP' : 'Send OTP'}
+                    </button>
+                  </div>
                 </div>
+                {isEmailOtpConfigured(state.settings.emailOtp) && (
+                  <div className="field">
+                    <label>6-Digit Email OTP (Check Inbox / Spam)</label>
+                    <input
+                      className="input"
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={6}
+                      placeholder="Enter 6-digit OTP from email"
+                      value={resetEmailOtpCode}
+                      onChange={(e) => setResetEmailOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                      disabled={isLockedOut || !resetEmailOtpSent}
+                      required
+                    />
+                  </div>
+                )}
                 {state.settings.admin2FA?.enabled && (
                   <div className="field">
                     <label>6-Digit 2FA Code or Recovery Code</label>
@@ -1648,6 +1751,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
         {tab === 'rules_backup' && (
           <div className="stack">
             <Admin2FASettings />
+            <EmailOtpSettings />
 
             <div className="card stack">
               <strong style={{ fontSize: '0.92rem' }}>Non-Monetary Progress &amp; Uniform Timer Rules</strong>
