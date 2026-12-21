@@ -1,7 +1,7 @@
 # NOORMSQ v3.0.0 — Safe-Mode Developer Brief (v7.4) Implementation Summary
 
 **App Name:** Noormsq (`Noormsq — Safe Learning, Media & External Portals`)
-**Package Name:** `com.noormsq.app` | **Version:** `3.0.0` (`versionCode 4`)
+**Package Name:** `com.noormsq.app` | **Version:** `3.1.0` (`versionCode 5`)
 **Owner:** Mohammad Sajid Qureshi (`+91 9131585326`, `bhopalisq@gmail.com`)
 **Mode:** Safe Learning, Media & External Portal Mode (Zero Cash Rewards, Zero ID/OTP Storage, Live Copyright Guard)
 
@@ -35,6 +35,12 @@
 - **D-13/D-14:** Real owner contact (`bhopalisq@gmail.com`, `+91 9131585326`), editable disclaimer, no fake QR slot, no PIN hint.
 - **D-16/D-17/D-18:** Direct upload with live copyright block, zero Ad/Ticker overlap + copyable live AdMob IDs, solid non-overlay Android status bar + safe Back Button handling.
 - **D-19/D-20:** All-India Portal directory with pre-open popup + **strict Quiz anti-cheat** (must answer ALL 50 questions before finishing/card unlocks).
+
+## Admin Two-Factor Authentication (2FA)
+- **Standard RFC 6238 TOTP (`src/services/totp.ts`):** Works 100% offline with Google Authenticator, Microsoft Authenticator, Authy, or FreeOTP (zero SMS server cost).
+- **Offline QR Setup (`src/components/Admin2FASettings.tsx`):** Inside *Admin CMS → Security, 2FA & Cache*, generate a 160-bit Base32 secret, scan the locally rendered QR code, and confirm with a live 6-digit code to activate.
+- **One-Time Recovery Codes:** Generates 8 random backup codes (`XXXX-XXXX`), stored strictly as SHA-256 hashes and consumed once upon use.
+- **Brute-Force Lockout:** 5 consecutive failed password or 2FA attempts lock Admin login for 60 seconds.
 
 ## Heavy Data & Play Store Compliance
 - APK stays lightweight (~4 MB); heavy media streams via cloud HTTPS URLs (`preload="metadata"`).

@@ -275,8 +275,16 @@ export interface ExternalLinkRequest {
   kind?: 'portal' | 'policy' | 'deletion' | 'external' | 'social';
 }
 
+export interface Admin2FAConfig {
+  enabled: boolean;
+  secret: string;
+  recoveryCodeHashes: string[];
+  enabledAt?: string;
+}
+
 export interface AppSettings {
   adminPassword: string;
+  admin2FA: Admin2FAConfig;
   notificationsEnabled: boolean;
   maxCacheMb: number;
   disclaimer: DisclaimerConfig;

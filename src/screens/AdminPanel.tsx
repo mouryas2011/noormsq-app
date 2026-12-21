@@ -34,6 +34,8 @@ import {
 import { APP_INFO } from '../constants/theme';
 import { clearTemporaryCache, formatBytes, getCacheStats, getAssetObjectUrl, saveUploadedFile } from '../services/mediaCache';
 import { checkTextForRiskKeywords, runLiveCopyrightCheck } from '../services/copyrightGuard';
+import { hashRecoveryCode, verifyTotpCode } from '../services/totp';
+import { Admin2FASettings } from '../components/Admin2FASettings';
 
 type AdminTab =
   | 'moderation'
@@ -88,10 +90,30 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
   } = useApp();
 
   const [unlocked, setUnlocked] = useState(false);
+  const [loginStage, setLoginStage] = useState<'password' | 'totp'>('password');
   const [passInput, setPassInput] = useState('');
+  const [totpInput, setTotpInput] = useState('');
+  const [useRecoveryMode, setUseRecoveryMode] = useState(false);
   const [authErr, setAuthErr] = useState('');
+  const [failedAttempts, setFailedAttempts] = useState(0);
+  const [lockoutUntil, setLockoutUntil] = useState(0);
+  const [lockSecondsLeft, setLockSecondsLeft] = useState(0);
   const [tab, setTab] = useState<AdminTab>('moderation');
   const [cacheStats, setCacheStats] = useState({ totalBytes: 0, tempBytes: 0, count: 0, tempCount: 0 });
+
+  useEffect(() => {
+    if (lockoutUntil <= Date.now()) {
+      setLockSecondsLeft(0);
+      return;
+    }
+    const tick = () => {
+      const left = Math.max(0, Math.ceil((lockoutUntil - Date.now()) / 1000));
+      setLockSecondsLeft(left);
+    };
+    tick();
+    const id = window.setInterval(tick, 1000);
+    return () => window.clearInterval(id);
+  }, [lockoutUntil]);
 
   const refreshCache = () => getCacheStats().then(setCacheStats).catch(() => {});
   useEffect(() => {
@@ -213,48 +235,186 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
   useEffect(() => () => { if (bPreviewUrl?.startsWith('blob:')) URL.revokeObjectURL(bPreviewUrl); }, [bPreviewUrl]);
   useEffect(() => () => { if (mPreviewUrl?.startsWith('blob:')) URL.revokeObjectURL(mPreviewUrl); }, [mPreviewUrl]);
 
-  const handleUnlock = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (passInput === state.settings.adminPassword) {
-      setUnlocked(true);
-      setAuthErr('');
-      setPassInput('');
-      setAdsDraft(state.settings.ads);
-      setDisclaimerDraft(state.settings.disclaimer);
-      setTickerDraft(state.settings.ticker);
-      setSupportDraft(state.settings.support);
-      setRulesDraft(state.settings.pointRules);
-      setMaxCacheDraft(String(state.settings.maxCacheMb));
+  const recordFailedAttempt = (message: string) => {
+    const next = failedAttempts + 1;
+    if (next >= 5) {
+      setFailedAttempts(0);
+      setLockoutUntil(Date.now() + 60 * 1000);
+      setAuthErr('Too many failed attempts. Admin login locked for 60 seconds.');
     } else {
-      setAuthErr('Incorrect Admin Password / PIN.');
+      setFailedAttempts(next);
+      setAuthErr(`${message} (${5 - next} attempts left)`);
     }
   };
 
+  const finishUnlock = () => {
+    setUnlocked(true);
+    setLoginStage('password');
+    setAuthErr('');
+    setPassInput('');
+    setTotpInput('');
+    setUseRecoveryMode(false);
+    setFailedAttempts(0);
+    setAdsDraft(state.settings.ads);
+    setDisclaimerDraft(state.settings.disclaimer);
+    setTickerDraft(state.settings.ticker);
+    setSupportDraft(state.settings.support);
+    setRulesDraft(state.settings.pointRules);
+    setMaxCacheDraft(String(state.settings.maxCacheMb));
+  };
+
+  const handleUnlock = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (Date.now() < lockoutUntil) {
+      setAuthErr(`Locked. Please wait ${lockSecondsLeft}s.`);
+      return;
+    }
+
+    if (loginStage === 'password') {
+      if (passInput !== state.settings.adminPassword) {
+        recordFailedAttempt('Incorrect Admin Password / PIN.');
+        return;
+      }
+      setAuthErr('');
+      if (state.settings.admin2FA?.enabled && state.settings.admin2FA?.secret) {
+        setLoginStage('totp');
+        setTotpInput('');
+        setUseRecoveryMode(false);
+        return;
+      }
+      finishUnlock();
+      return;
+    }
+
+    // Step 2: Verify 6-digit TOTP OR one-time recovery code
+    if (useRecoveryMode) {
+      const codeHash = await hashRecoveryCode(totpInput);
+      const hashes = state.settings.admin2FA.recoveryCodeHashes || [];
+      if (!hashes.includes(codeHash)) {
+        recordFailedAttempt('Invalid recovery code.');
+        return;
+      }
+      // Consume one-time recovery code immediately so it cannot be reused
+      adminUpdateSettings({
+        admin2FA: {
+          ...state.settings.admin2FA,
+          recoveryCodeHashes: hashes.filter((h) => h !== codeHash),
+        },
+      });
+      showToast('One-time recovery code accepted & consumed.');
+      finishUnlock();
+      return;
+    }
+
+    const ok = await verifyTotpCode(state.settings.admin2FA.secret, totpInput, 1);
+    if (!ok) {
+      recordFailedAttempt('Invalid 6-digit Authenticator code.');
+      return;
+    }
+    finishUnlock();
+  };
+
   if (!unlocked) {
+    const isLockedOut = lockSecondsLeft > 0;
     return (
       <div className="app-shell">
         <ScreenHeader
           title="Owner Admin CMS"
-          subtitle="Protected self-service management"
+          subtitle={loginStage === 'totp' ? 'Step 2 of 2 • Two-Factor Authentication' : 'Protected self-service management'}
           theme={state.theme}
           onBack={onBack}
           onToggleTheme={toggleTheme}
         />
         <div className="screen-body" style={{ justifyContent: 'center' }}>
           <form className="card card-gold stack" onSubmit={handleUnlock}>
-            <div className="row" style={{ gap: 8 }}>
-              <Lock size={22} color="#C89B3C" />
-              <h2 style={{ margin: 0, fontSize: '1.1rem' }}>Owner Verification</h2>
+            <div className="row-between">
+              <div className="row" style={{ gap: 8 }}>
+                <Lock size={22} color="#C89B3C" />
+                <h2 style={{ margin: 0, fontSize: '1.1rem' }}>
+                  {loginStage === 'totp' ? '2FA Verification' : 'Owner Verification'}
+                </h2>
+              </div>
+              {state.settings.admin2FA?.enabled && <span className="badge badge-paid">2FA ON</span>}
             </div>
             <p className="muted" style={{ margin: 0 }}>
-              Enter your secure Admin Password to manage uploads, live copyright checks, 5-slot business ads, quizzes, All-India portals, disclaimer, and AdMob IDs.
+              {loginStage === 'password'
+                ? 'Enter your secure Admin Password to continue.'
+                : useRecoveryMode
+                ? 'Enter one of your 8 one-time recovery codes (XXXX-XXXX). It will be consumed after login.'
+                : 'Enter the 6-digit code from Google Authenticator, Microsoft Authenticator, or Authy.'}
             </p>
             {authErr && <div style={{ color: 'var(--danger)', fontSize: '0.82rem', fontWeight: 600 }}>{authErr}</div>}
-            <div className="field">
-              <label>Admin Password / PIN</label>
-              <input className="input" type="password" placeholder="Enter Admin Password" value={passInput} onChange={(e) => setPassInput(e.target.value)} required />
-            </div>
-            <button type="submit" className="btn btn-emerald btn-block">Unlock Admin CMS</button>
+
+            {loginStage === 'password' ? (
+              <div className="field">
+                <label>Admin Password / PIN</label>
+                <input
+                  className="input"
+                  type="password"
+                  placeholder="Enter Admin Password"
+                  value={passInput}
+                  onChange={(e) => setPassInput(e.target.value)}
+                  disabled={isLockedOut}
+                  required
+                />
+              </div>
+            ) : useRecoveryMode ? (
+              <div className="field">
+                <label>One-Time Recovery Code</label>
+                <input
+                  className="input"
+                  type="text"
+                  placeholder="XXXX-XXXX"
+                  value={totpInput}
+                  onChange={(e) => setTotpInput(e.target.value.toUpperCase())}
+                  style={{ textAlign: 'center', fontFamily: 'monospace', fontSize: '1.05rem', letterSpacing: '0.12em', fontWeight: 700 }}
+                  disabled={isLockedOut}
+                  required
+                />
+              </div>
+            ) : (
+              <div className="field">
+                <label>6-Digit Authenticator Code</label>
+                <input
+                  className="input"
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  placeholder="000000"
+                  value={totpInput}
+                  onChange={(e) => setTotpInput(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  style={{ textAlign: 'center', fontSize: '1.35rem', letterSpacing: '0.32em', fontWeight: 700 }}
+                  disabled={isLockedOut}
+                  required
+                />
+              </div>
+            )}
+
+            <button type="submit" className="btn btn-emerald btn-block" disabled={isLockedOut}>
+              {isLockedOut
+                ? `Locked (${lockSecondsLeft}s)`
+                : loginStage === 'password'
+                ? state.settings.admin2FA?.enabled
+                  ? 'Continue to 2FA →'
+                  : 'Unlock Admin CMS'
+                : 'Verify & Unlock'}
+            </button>
+
+            {loginStage === 'totp' && (
+              <div className="row-between" style={{ flexWrap: 'wrap', gap: 6 }}>
+                <button type="button" className="btn btn-outline btn-sm" onClick={() => { setLoginStage('password'); setTotpInput(''); setAuthErr(''); }}>
+                  ← Back
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-outline btn-sm"
+                  onClick={() => { setUseRecoveryMode((v) => !v); setTotpInput(''); setAuthErr(''); }}
+                >
+                  {useRecoveryMode ? 'Use Authenticator Code' : 'Use Recovery Code'}
+                </button>
+              </div>
+            )}
+
             <div className="muted" style={{ fontSize: '0.73rem', textAlign: 'center' }}>
               Owner: {APP_INFO.ownerName} • {APP_INFO.ownerEmail}
             </div>
@@ -599,7 +759,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
             ['media', 'Audio & Video'],
             ['namaz', 'Tracker CMS'],
             ['ads_disclaimer', 'AdMob, Ticker & Legal'],
-            ['rules_backup', 'Rules, Cache & PIN'],
+            ['rules_backup', 'Security, 2FA & Cache'],
           ] as [AdminTab, string][]).map(([id, label]) => (
             <button key={id} className={`tab-btn ${tab === id ? 'active' : ''}`} onClick={() => setTab(id)}>
               {label}
@@ -1199,9 +1359,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
           </div>
         )}
 
-        {/* RULES, AUTO-CACHE & PIN */}
+        {/* RULES, 2FA SECURITY, AUTO-CACHE & PIN */}
         {tab === 'rules_backup' && (
           <div className="stack">
+            <Admin2FASettings />
+
             <div className="card stack">
               <strong style={{ fontSize: '0.92rem' }}>Non-Monetary Progress &amp; Uniform Timer Rules</strong>
               <div className="grid-2">

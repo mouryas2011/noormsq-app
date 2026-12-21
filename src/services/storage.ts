@@ -50,6 +50,10 @@ export function loadAppState(): AppState {
       settings: {
         ...base.settings,
         ...(parsed.settings || {}),
+        admin2FA: {
+          ...base.settings.admin2FA,
+          ...(parsed.settings?.admin2FA || {}),
+        },
         disclaimer: {
           ...base.settings.disclaimer,
           ...(parsed.settings?.disclaimer || {}),
